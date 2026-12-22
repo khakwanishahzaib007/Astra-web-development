@@ -1,0 +1,1700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseStream · Telemetry explorer</title>
+<style id="pulse-styles">
+body{margin:0}
+#pulse {
+  color-scheme:dark;
+  --bg:#0b0d10;--panel:#12161c;--head:#171c24;--stroke:#1f2630;--edge:#303946;--hover:#1b232e;
+  --text:#edf1f8;--normal:#c7cfdb;--muted:#97a4b8;--blue:#38bdf8;--red:#f87171;--yellow:#fbbf24;
+  --green:#34d399;--purple:#c084fc;--accent:#a799ff;--brand:#785cf1;--bar:#348ee8;--shadow:#0008;
+  --mono:"JetBrains Mono","Fira Code",Consolas,"Liberation Mono",monospace;
+  --pad:clamp(14px,1.7vw,32px);--gap:14px;--row:37px;--header:36px;
+  font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color:var(--text);background:var(--bg);text-align:left;box-sizing:border-box;position:relative;
+  display:flex;flex-direction:column;height:100dvh;min-height:740px;isolation:isolate;
+  font-variant-numeric:tabular-nums;letter-spacing:0;overflow:hidden;
+}
+#pulse[data-theme=light]{
+  color-scheme:light;--bg:#f2f5fa;--panel:#fff;--head:#f7f9fc;--stroke:#dbe1eb;--edge:#c9d1e1;
+  --hover:#eff3fa;--text:#161d2b;--normal:#344259;--muted:#58677f;--blue:#0377b7;--red:#c33443;
+  --yellow:#a06400;--green:#00835b;--purple:#8c41c5;--accent:#6444d3;--brand:#6846dd;--bar:#2884da;--shadow:#28375933;
+}
+#pulse {
+  & *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+  & [hidden]{display:none!important}
+  & h2,& h3,& p,& pre{margin:0}
+  & svg,& i{display:inline-flex;align-items:center;flex-shrink:0;vertical-align:middle}
+  & svg{pointer-events:none}
+  & button,& input,& textarea,& select{font:inherit;color:inherit;letter-spacing:inherit;margin:0}
+  & button,& select{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;white-space:nowrap;
+    height:35px;border:1px solid var(--edge);background:var(--panel);color:var(--normal);font-size:13px;
+    font-weight:500;cursor:pointer;line-height:1.2;padding:0 12px;transition:background .12s,border-color .12s
+  }
+  & button:hover,& select:hover{color:var(--text);background:var(--hover);border-color:var(--muted)}
+  & button:disabled{opacity:.48;cursor:default}
+  & button:focus-visible,& select:focus-visible,& textarea:focus-visible,& [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  & button.primary{background:var(--brand);border-color:#ffffff19;color:#fff;box-shadow:inset 0 1px #ffffff20}
+  & button.primary:hover{background:#856df8}
+  & button.icon{padding:0;width:32px;height:32px;border-color:transparent;background:transparent;color:var(--muted);flex-shrink:0}
+  & button.icon:hover,& button[aria-pressed=true]{color:var(--accent);background:var(--hover)}
+  & kbd{min-width:20px;text-align:center;font:12px/18px var(--mono);display:inline-block;border:1px solid var(--edge);border-radius:4px;padding:0 4px;background:var(--head);color:var(--muted)}
+  & .line,& .meta,& h2{display:flex;align-items:center;gap:10px}
+  & .grow{flex:1}
+  & .divider{height:20px;border-left:1px solid var(--edge);margin:0 3px}
+  & header{min-height:65px;background:var(--panel);padding:12px var(--pad);border-bottom:1px solid var(--stroke)}
+  & .brand{display:flex;gap:10px;align-items:center;letter-spacing:-.8px;font-size:21px;font-weight:680}
+  & .source{font-size:13px;color:var(--muted);border-left:1px solid var(--edge);margin-left:8px;padding-left:18px;max-width:20%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  & .live{border-color:color-mix(in srgb,var(--green) 32%,transparent);background:color-mix(in srgb,var(--green) 9%,transparent);color:var(--green)}
+  & .live:before,& #engineState:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 7px color-mix(in srgb,var(--green) 40%,transparent)}
+  & .live svg{margin-left:3px}
+  & main{padding:18px var(--pad) 12px;display:flex;flex:1;min-height:0;flex-direction:column;gap:var(--gap)}
+  & .search{position:relative;flex:1;min-width:0;border:1px solid var(--edge);padding:0 9px 0 14px;border-radius:8px;background:var(--panel);gap:8px;color:var(--muted)}
+  & .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}
+  & .search.invalid{border-color:var(--red)}
+  & .searchbar>button,& .search{height:42px}
+  & #query{border:none;outline:none;min-width:0;flex:1;padding:0 4px;background:transparent;color:var(--text);font:14px var(--mono)}
+  & #query::placeholder{color:var(--muted)}
+  & #regex{border:none;background:transparent;font:600 16px var(--mono);width:29px;height:28px;padding:0}
+  & #regex:hover,& #regex[aria-pressed=true]{color:var(--accent);background:var(--hover)}
+  & #valid{color:var(--green);display:flex}
+  & #valid.bad,& #validation{color:var(--red)}
+  & #validation{margin-top:-8px}
+  & #reset{width:40px;border-color:var(--edge);background:var(--panel)}
+  & #time{min-width:175px;justify-content:space-between}
+  & .metrics{display:grid;gap:var(--gap);grid-template-columns:1fr 1fr 1.4fr 1fr 1fr}
+  & .metric,& .panel{background:var(--panel);border:1px solid var(--stroke);border-radius:10px;min-width:0}
+  & .metric{position:relative;height:115px;padding:14px 17px;display:flex;align-items:stretch;flex-direction:column;justify-content:flex-start;text-align:left;gap:6px;overflow:hidden;line-height:1.45}
+  & .metric canvas{position:absolute;bottom:0;left:0;width:100%;height:35px}
+  & .meta{font:500 13px/18px Inter,"Segoe UI",system-ui,sans-serif;color:var(--normal);gap:8px}
+  & .meta>i:first-child{color:var(--c)}
+  & .meta i:nth-child(2){margin-left:auto;color:var(--muted)}
+  & .value{display:flex;align-items:baseline;gap:6px;color:var(--muted);font-weight:400;font-size:13px}
+  & strong{font:600 26px/1.25 var(--mono);color:var(--text);letter-spacing:-1px}
+  & .percentiles{gap:0;margin-top:6px;justify-content:space-between}
+  & .percentiles>div{flex:1;display:grid;gap:3px;padding-left:12px;border-left:1px solid var(--stroke);min-width:0}
+  & .percentiles>div:first-child{border:none;padding:0}
+  & .percentiles strong{font-size:21px}
+  & .metric strong{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  & small,& .hint{font-size:12px;color:var(--muted);font-weight:400}
+  & .track{height:6px;background:var(--edge);border-radius:5px;overflow:hidden;margin-top:8px}
+  & #fill{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+  & h2{font-size:15px;line-height:1.25;font-weight:600;letter-spacing:-.25px;gap:9px}
+  & h2 i{color:var(--muted)}
+  & .panelhead{padding:0 16px;min-height:49px;gap:10px;flex-shrink:0}
+  & .panelhead button:not(.icon){font-size:12px;height:30px;gap:7px;padding:0 10px}
+  & .panelhead button span{overflow:hidden;text-overflow:ellipsis;max-width:155px}
+  & .chart{padding-bottom:11px;flex-shrink:0}
+  & #plot{height:clamp(135px,18vh,230px);position:relative;margin:0 15px}
+  & #timeline{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  & #chart.big #plot{height:clamp(195px,29vh,380px)}
+  & #legend{gap:12px}
+  & #legend button{border:0;background:transparent;color:var(--normal);gap:6px;font-size:12px;padding:0 3px}
+  & #legend button:hover{text-decoration:underline}
+  & #legend button.off{opacity:.4}
+  & .swatch{width:9px;height:9px;border-radius:2px;background:var(--c);display:inline-block}
+  & .diamond{transform:rotate(45deg);background:var(--red);border-radius:1px}
+  & #brush{position:absolute;background:color-mix(in srgb,var(--accent) 21%,transparent);border-inline:1px solid var(--accent);top:9px;bottom:25px;pointer-events:none}
+  & #tooltip{max-width:100%;overflow-wrap:anywhere;position:absolute;top:2px;background:var(--head);box-shadow:0 5px 25px var(--shadow);border:1px solid var(--edge);border-radius:7px;z-index:2;pointer-events:none;font:12px/1.6 var(--mono);padding:10px 12px;white-space:pre-line}
+  & .logs{display:flex;flex:1;flex-direction:column;min-height:170px;overflow:hidden}
+  & #count{font:12px var(--mono);color:var(--normal);background:var(--hover);border-radius:5px;padding:3px 7px}
+  & #grid{flex:1;min-height:0;overflow:auto;position:relative;overflow-anchor:none;outline:none;overscroll-behavior:contain}
+  & #surface{min-width:var(--minimum);position:relative}
+  & #spacer{position:relative}
+  & #headings,& .row{display:grid;grid-template-columns:var(--cols);padding:0 16px;align-items:center}
+  & #headings{height:var(--header);position:sticky;top:0;z-index:2;background:var(--head);border-block:1px solid var(--stroke)}
+  & #headings button{justify-content:flex-start;height:100%;background:none;border:none;border-radius:0;padding:0;gap:6px;color:var(--muted);font-size:12px}
+  & #headings button:hover,& #headings [aria-sort]{color:var(--text)}
+  & .row{height:var(--row);position:absolute;top:0;left:0;right:0;contain:strict;cursor:pointer;border-bottom:1px solid var(--stroke);font:13px var(--mono);color:var(--normal)}
+  & .row:hover{background:var(--hover)}
+  & .row.selected{background:color-mix(in srgb,var(--accent) 12%,var(--panel));box-shadow:inset 3px 0 var(--accent)}
+  & .cell{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-right:12px;min-width:0}
+  & .c0{color:var(--muted)}
+  & .c1,& .pill{color:var(--c);font-size:11.5px;font-weight:600;line-height:19px;border-radius:4px;padding:0 7px;width:max-content;background:color-mix(in srgb,var(--c) 11%,transparent)}
+  & .c2:before{content:"";display:inline-block;background:var(--c);width:7px;height:7px;border-radius:50%;margin-right:9px;vertical-align:1px}
+  & .c3{color:var(--c)}
+  & .c4{display:flex;align-items:center;gap:9px}
+  & .c4:before{content:"";width:40px;flex-shrink:0;height:4px;border-radius:5px;background:linear-gradient(to right,var(--c) var(--pct),var(--edge) var(--pct))}
+  & .c5{color:var(--normal)}
+  & .row>i{color:var(--muted)}
+  & #empty{position:sticky;left:0;display:flex;gap:16px;justify-content:center;align-items:center;padding:25px;color:var(--muted)}
+  &.focus .metrics,&.focus .chart{display:none}
+  & footer{padding:0 var(--pad) 10px;color:var(--muted);min-height:33px;font:12px var(--mono)}
+  & footer.line{gap:17px}
+  & #engineState{gap:7px}
+  & #fps{color:var(--green)}
+  & .keys{font:12px "Segoe UI",system-ui}
+  & footer .icon{height:25px;width:25px}
+  & .popup,& dialog,& #notice{position:absolute;border:1px solid var(--edge);background:var(--panel);border-radius:10px;box-shadow:0 12px 40px var(--shadow);padding:6px;z-index:12;color:var(--text)}
+  & .popup{min-width:200px;max-width:min(94%,440px);max-height:min(355px,60vh);overflow:auto}
+  & #suggest{top:calc(100% + 7px);left:0;width:min(100%,530px);max-width:100%}
+  & .popup button{justify-content:flex-start;text-align:left;min-height:34px;height:auto;padding:8px 10px;border:0;width:100%;white-space:normal;overflow-wrap:anywhere}
+  & .popup button.active{color:var(--accent);background:var(--hover)}
+  & .popup .line{gap:4px}
+  & .popup .line .icon{width:30px}
+  & .popup small{display:block;padding:6px 10px}
+  & .popup input{background:var(--bg);border:1px solid var(--edge);width:100%;border-radius:5px;padding:6px}
+  & dialog{margin:auto;position:fixed;padding:22px;width:min(510px,95%);max-height:90vh;overflow:auto}
+  & dialog::backdrop,& #shade{background:#04061088}
+  & dialog h2,& .inspectorhead h2{font-size:18px}
+  & #content{margin-top:14px;display:grid;gap:14px;color:var(--normal)}
+  & #content label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  & #content p{line-height:1.6}
+  & #content .line{flex-wrap:wrap}
+  & textarea,& pre{background:var(--bg);border:1px solid var(--stroke);padding:13px;border-radius:7px;font:13px/1.7 var(--mono);width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+  & textarea{resize:vertical;min-height:175px}
+  & #choose{height:80px;border:1px dashed var(--muted);background:var(--head)}
+  & #notice{bottom:46px;left:50%;transform:translateX(-50%);z-index:30;padding:10px 16px;min-width:min(265px,96%);max-width:95%;overflow-wrap:anywhere}
+  & #drop,& #busy,& #shade{position:absolute;inset:0;z-index:14}
+  & #drop,& #busy{background:color-mix(in srgb,var(--bg) 86%,transparent);display:flex;align-items:center;justify-content:center;gap:12px;z-index:22}
+  & #drop{border:2px dashed var(--accent);pointer-events:none;font-size:18px}
+  & .spinner{width:20px;height:20px;border:2px solid var(--edge);border-top-color:var(--accent);border-radius:50%;animation:pspin .7s linear infinite}
+  & #drawer{position:absolute;inset:0 0 0 auto;width:min(610px,100%);max-width:100%;background:var(--panel);border-left:1px solid var(--edge);box-shadow:-12px 0 50px var(--shadow);z-index:15;display:flex;flex-direction:column}
+  & #grip{width:10px;position:absolute;top:0;bottom:0;left:-5px;cursor:ew-resize;touch-action:none;z-index:1}
+  & #grip:hover{background:var(--accent)}
+  & .inspectorhead{padding:16px 20px;border-bottom:1px solid var(--stroke)}
+  & #detail{overflow:auto;padding:20px;display:flex;flex-direction:column;gap:15px;overflow-wrap:anywhere}
+  & #detail>*{flex-shrink:0}
+  & #detail .line{flex-wrap:wrap}
+  & .mono,& code,& #detail pre{font:13px/1.6 var(--mono)}
+  & #detail h3{font-size:14px;font-weight:600}
+  & .water{display:grid;grid-template-columns:minmax(110px,1.35fr) 2fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--stroke);font:12px/1.4 var(--mono)}
+  & .water span:nth-child(2){background:repeating-linear-gradient(to right,var(--edge) 0 1px,transparent 1px 25%);padding:5px 0}
+  & .water b{display:block;border-radius:3px;background:var(--c);height:10px;min-width:2px}
+  & .water.hot{color:var(--red)}
+  & .token-key{color:var(--blue)} & .token-string{color:var(--green)} & .token-literal{color:var(--purple)}
+}
+#pulse.expanded{min-height:880px}
+@keyframes pspin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){
+  #pulse{--pad:14px;--gap:10px}
+  #pulse .metric{padding:12px;height:108px}
+  #pulse .percentiles>div{padding-left:7px}
+  #pulse .percentiles strong{font-size:18px}
+  #pulse .source,#pulse .keys{display:none}
+  #pulse header{gap:7px}
+}
+@media(max-width:900px){
+  #pulse{min-height:810px}
+  #pulse.expanded{min-height:950px}
+  #pulse .metrics{grid-template-columns:1fr 1fr 1.36fr 1fr}
+  #pulse #buffer{height:37px;grid-column:1/-1;flex-direction:row;align-items:center;padding:5px 12px;gap:12px}
+  #pulse #buffer .track{flex:1;margin:0}
+  #pulse #buffer strong{font-size:15px}
+  #pulse header button{padding:0 8px;gap:5px}
+  #pulse header .divider,#pulse #interval{display:none}
+  #pulse .brand{font-size:18px;gap:7px}
+  #pulse #legend{gap:5px}
+  #pulse footer.line{gap:10px}
+  #pulse .panelhead{padding:0 10px;gap:6px}
+  #pulse .meta{gap:5px}
+}
+@media(max-width:735px){
+  #pulse{min-height:975px;--pad:10px}
+  #pulse.expanded{min-height:1110px}
+  #pulse header{flex-wrap:wrap;min-height:unset}
+  #pulse header .brand{margin-right:auto}
+  #pulse header .grow{display:none}
+  #pulse #generate,#pulse #ingest,#pulse #export{order:3}
+  #pulse header:after{content:"";order:2;flex-basis:100%;height:0;margin-top:-6px}
+  #pulse main{padding-top:10px}
+  #pulse .searchbar{flex-wrap:wrap;gap:7px}
+  #pulse .search{flex-basis:100%}
+  #pulse #time{flex:1;height:33px}
+  #pulse #reset{height:33px}
+  #pulse .metrics{grid-template-columns:repeat(3,1fr)}
+  #pulse .metric{height:93px;padding:9px}
+  #pulse .latency{grid-row:2;grid-column:span 2}
+  #pulse #buffer{grid-column:3;grid-row:2;height:93px;flex-direction:column;align-items:stretch;gap:6px;padding:9px}
+  #pulse #buffer .track{flex:0 0 5px;margin-top:5px}
+  #pulse #buffer strong,#pulse .value strong{font-size:19px}
+  #pulse .value{font-size:11px;gap:3px}
+  #pulse .metric canvas{height:24px}
+  #pulse .panelhead{flex-wrap:wrap;min-height:0;padding:8px 10px}
+  #pulse #legend{order:3;flex:1 0 100%;justify-content:space-between;gap:2px}
+  #pulse #legend button{font-size:11px;gap:4px;padding:0}
+  #pulse .logs .panelhead .divider,#pulse footer .divider,#pulse #engineState{display:none}
+  #pulse .logs .panelhead button:not(.icon){padding:0 6px;gap:5px}
+  #pulse #plot{height:132px;margin:0 8px}
+  #pulse footer{flex-wrap:wrap;font-size:11px}
+  #pulse #query{font-size:13px}
+}
+@media(max-width:520px){
+  #pulse{--gap:7px;min-height:1020px}
+  #pulse .logs #levels,#pulse .logs #services{order:4;flex:1}
+  #pulse .logs .panelhead:after{content:"";order:3;flex-basis:100%;height:0}
+  #pulse .metric .meta{font-size:12px}
+  #pulse .meta>i,#pulse #slash,#pulse header #export i,#pulse .value #capacity{display:none}
+  #pulse #buffer .value{flex-direction:column}
+  #pulse #buffer #capacity{display:inline}
+  #pulse header button,#pulse header .brand{font-size:12px}
+  #pulse header .brand{font-size:16px}
+  #pulse #legend button{font-size:10px}
+  #pulse .panelhead button span{max-width:99px}
+  #pulse .metric .value{font-size:10px}
+  #pulse .search{gap:3px;padding:0 6px}
+  #pulse .search .divider{display:none}
+  #pulse footer.line{gap:6px}
+  #pulse #speed{order:5;width:100%}
+  #pulse #chart.big #plot{height:165px}
+  #pulse .water{grid-template-columns:minmax(78px,1fr) 1fr auto;gap:4px;font-size:11px}
+}
+@media(max-width:375px){
+  #pulse .metric .value{flex-direction:column}
+  #pulse .metric canvas{height:16px}
+  #pulse .brand svg{width:25px}
+  #pulse header button{font-size:11px;padding:0 5px}
+  #pulse #legend .swatch{width:5px;height:5px}
+  #pulse #query{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="pulse">
+  <header class="line">
+    <div class="brand"><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#795df3"/><path d="M5 19h6l4-11 6 20 4-12 2 3h4" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>PulseStream</div>
+    <span class="source" id="source">Simulation</span>
+    <div class="grow"></div>
+    <button id="play" class="live" title="Pause live simulation"></button>
+    <button id="generate" class="primary" data-icon="stack">Generate 100k</button>
+    <button id="ingest" data-icon="upload">Import</button>
+    <button id="export" data-icon="download">Export<i data-i="chev"></i></button>
+    <span class="divider"></span>
+    <button class="icon" id="theme" aria-label="Toggle theme"></button>
+    <button class="icon" id="settings" data-icon="settings" title="Settings and source files" aria-label="Settings and source files"></button>
+  </header>
+  <main>
+    <section class="line searchbar">
+      <div class="search line" id="searchbox">
+        <i data-i="search"></i>
+        <input id="query" placeholder="Search logs or enter a query…" aria-label="Search logs" autocomplete="off" spellcheck="false" maxlength="512">
+        <kbd id="slash">/</kbd>
+        <button id="erase" class="icon" data-icon="close" aria-label="Clear query" hidden></button>
+        <span id="valid" title="Valid query"><i data-i="check"></i></span>
+        <button id="regex" aria-label="Toggle regex search" title="Regular expression" aria-pressed="false">.*</button>
+        <span class="divider"></span>
+        <button id="saved" class="icon" data-icon="bookmark" title="Saved queries" aria-label="Saved queries"></button>
+        <div id="suggest" class="popup" hidden></div>
+      </div>
+      <button id="time" data-icon="clock"><span id="windowName">Last 15 minutes</span><i data-i="chev"></i></button>
+      <button id="reset" class="icon" data-icon="reset" title="Reset filters and zoom" aria-label="Reset filters and zoom"></button>
+    </section>
+    <div id="validation" role="alert" hidden></div>
+    <section class="metrics" aria-label="Telemetry">
+      <div class="metric" style="--c:var(--green)" title="Matching events per second over the displayed interval">
+        <div class="meta"><i data-i="pulse"></i>Throughput</div>
+        <div class="value"><strong id="rate">—</strong> req/s</div><canvas id="flow"></canvas>
+      </div>
+      <div class="metric" style="--c:var(--red)" title="ERROR, FATAL or HTTP 5xx as a share of matching events">
+        <div class="meta"><i data-i="error"></i>Error rate</div>
+        <div class="value"><strong id="errorRate">—</strong> %</div><canvas id="errors"></canvas>
+      </div>
+      <div class="metric latency" style="--c:var(--purple)">
+        <div class="meta"><i data-i="timer"></i>Latency <small>ms</small></div>
+        <div class="line percentiles">
+          <div><small>P50</small><strong id="p50">—</strong></div>
+          <div><small>P95</small><strong id="p95">—</strong></div>
+          <div><small>P99</small><strong id="p99">—</strong></div>
+        </div>
+      </div>
+      <button class="metric" id="anomalies" style="--c:var(--yellow)" title="Inspect anomalous buckets">
+        <div class="meta"><i data-i="alert"></i>Anomalies<i data-i="chev"></i></div>
+        <div class="value"><strong id="nAlerts">—</strong> detected</div><canvas id="issues"></canvas>
+      </button>
+      <button class="metric" id="buffer" style="--c:var(--blue)" title="Change ring buffer size">
+        <div class="meta"><i data-i="database"></i>Buffer usage</div>
+        <div class="value"><strong id="used">—</strong><span id="capacity"></span></div>
+        <div class="track"><b id="fill"></b></div>
+      </button>
+    </section>
+    <section class="panel chart" id="chart">
+      <div class="line panelhead">
+        <h2><i data-i="bars"></i>Event volume</h2>
+        <small id="interval"></small>
+        <div class="grow"></div>
+        <div id="legend" class="line"></div>
+        <button id="unzoom" hidden>Reset zoom</button>
+        <button class="icon" id="chartSize" data-icon="expand" title="Expand timeline" aria-label="Toggle timeline height"></button>
+      </div>
+      <div id="plot">
+        <canvas id="timeline" aria-label="Stacked event counts. Drag to select a range or click a bucket to zoom." role="img"></canvas>
+        <div id="brush" hidden></div><div id="tooltip" hidden></div>
+      </div>
+    </section>
+    <section class="panel logs" id="logs">
+      <div class="line panelhead">
+        <h2><i data-i="list"></i>Logs</h2><span id="count">0</span>
+        <div class="grow"></div>
+        <button id="levels" data-icon="filter"><span>All levels</span><i data-i="chev"></i></button>
+        <button id="services" data-icon="box"><span>All services</span><i data-i="chev"></i></button>
+        <span class="divider"></span>
+        <button class="icon" id="columns" title="Visible columns" aria-label="Visible columns" data-icon="columns"></button>
+        <button class="icon" id="maximize" data-icon="expand" title="Focus log table" aria-label="Toggle table focus"></button>
+      </div>
+      <div id="grid" role="grid" aria-label="Events" tabindex="0">
+        <div id="surface">
+          <div id="headings" role="row"></div>
+          <div id="spacer"></div>
+        </div>
+        <div id="empty" hidden>No matching events <button id="clearFilters">Clear filters</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="line">
+    <span class="line" id="engineState"></span><span class="divider"></span>
+    <span id="fps">— FPS</span><span id="dom"></span><span id="speed"></span>
+    <div class="grow"></div>
+    <span class="keys"><kbd>J</kbd><kbd>K</kbd> Navigate　<kbd>Enter</kbd> Inspect　<kbd>/</kbd> Search</span>
+    <button class="icon" id="help" data-icon="help" aria-label="Help and keyboard shortcuts" title="Help and shortcuts"></button>
+  </footer>
+  <div class="popup" id="menu" hidden></div>
+  <div id="shade" hidden></div>
+  <aside id="drawer" aria-label="Event inspector" hidden>
+    <div id="grip" role="separator" aria-label="Resize inspector" aria-orientation="vertical" tabindex="0"></div>
+    <div class="line inspectorhead"><h2>Event inspector</h2><div class="grow"></div>
+      <button class="icon" id="prev" title="Previous event" data-icon="up" aria-label="Previous event"></button>
+      <button class="icon" id="next" title="Next event" data-icon="chev" aria-label="Next event"></button>
+      <button class="icon" id="closeDrawer" data-icon="close" aria-label="Close inspector"></button>
+    </div>
+    <div id="detail"></div>
+  </aside>
+  <dialog id="modal">
+    <div class="line"><h2 id="modalTitle"></h2><div class="grow"></div><button id="closeModal" class="icon" data-icon="close" aria-label="Close"></button></div>
+    <div id="content"></div>
+  </dialog>
+  <div id="drop" hidden>Drop JSON, NDJSON or CSV to import</div>
+  <div id="notice" role="status" hidden></div>
+  <input type="file" id="file" accept=".csv,.json,.jsonl,.ndjson,application/json,text/csv" hidden>
+  <div id="busy"><span class="spinner"></span><span id="progress">Generating events…</span></div>
+</div>
+<script>
+function createEngine(send, cooperative) {
+  'use strict';
+  const LEVELS = ['INFO','WARN','ERROR','FATAL'];
+  const services = ['api-gateway','auth-service','order-service','payment-api','postgres-db','redis-cache','inventory-api','notification-svc'];
+  const routes = [
+    ['GET','/v1/products','Product catalog fetched'],
+    ['POST','/v1/auth/verify','Access token verified'],
+    ['POST','/v1/orders','Order created'],
+    ['POST','/v1/payments/charge','Payment authorized'],
+    ['GET','/v1/orders','SELECT * FROM orders WHERE user_id = $1'],
+    ['GET','/v1/session','Cache hit for session'],
+    ['PATCH','/v1/inventory','Stock reservation confirmed'],
+    ['POST','/v1/notify','Receipt queued for delivery']
+  ];
+  const tick = () => new Promise(resolve => setTimeout(resolve,0));
+  const clock = () => performance.now();
+  const clamp = (v,lo,hi) => Math.max(lo,Math.min(v,hi));
+  const string = (x,n=512) => String(x ?? '').slice(0,n);
+  const fail = message => { throw new Error(message) };
+  const capCheck = cap => [50000,100000,250000].includes(cap) ? cap : 100000;
+  const levels = {WARNING:'WARN',ERR:'ERROR',CRITICAL:'FATAL'};
+  const isError = r => r.status >= 500 && r.status < 600 || r.level === 'ERROR' || r.level === 'FATAL';
+  // A row is addressed by its physical slot. Serial IDs distinguish slot reuse.
+  // Each slot participates in a service chain and a severity chain. The evicted
+  // slot is always the oldest member of both. No scanning or Array.shift().
+  class PostingIndex {
+    constructor(cap) {
+      this.groups=new Map();
+      this.prev=new Int32Array(cap);this.next=new Int32Array(cap);
+    }
+    append(key,k) {
+      let g=this.groups.get(key);
+      if(!g){g={head:k,tail:-1,n:0};this.groups.set(key,g)}
+      this.prev[k]=g.tail;this.next[k]=-1;
+      if(g.tail!==-1)this.next[g.tail]=k;
+      g.tail=k;g.n++;
+    }
+    evict(key,k) {
+      const g=this.groups.get(key);
+      if(--g.n===0)this.groups.delete(key);
+      else {g.head=this.next[k];this.prev[g.head]=-1}
+    }
+    list(key) {
+      const g=this.groups.get(key);
+      return {n:g?.n||0,first:g?.head??-1,last:g?.tail??-1,prev:this.prev,next:this.next};
+    }
+  }
+  class Ring {
+    constructor(capacity) {
+      this.cap=capCheck(capacity);
+      this.rows=new Array(this.cap);
+      this.size=this.next=this.serial=this.bytes=0;
+      this.last=-Infinity;
+      this.ordered=true;
+      this.services=new PostingIndex(this.cap);this.levels=new PostingIndex(this.cap);
+    }
+    push(r) {
+      const k=this.next, old=this.rows[k];
+      if(old) {
+        this.bytes-=old.bytes;
+        this.services.evict(old.service.toLowerCase(),k);
+        this.levels.evict(old.level.toLowerCase(),k);
+      }
+      r.id=++this.serial;
+      this.rows[k]=r;
+      this.services.append(r.service.toLowerCase(),k);
+      this.levels.append(r.level.toLowerCase(),k);
+      this.bytes+=r.bytes;
+      if(this.bytes>67108864) fail('Imported payloads exceed 64 Mi characters in memory. Choose a smaller capacity or file.');
+      this.ordered=this.ordered && r.time>=this.last;
+      this.last=r.time;
+      this.next=(this.next+1)%this.cap;
+      this.size=Math.min(this.size+1,this.cap);
+      return k;
+    }
+    slot(i) { return (this.next-this.size+i+this.cap)%this.cap }
+  }
+  function traffic(time,spike=0,kind=-1) {
+    const rand=Math.random, int=n=>Math.floor(rand()*n);
+    const s=kind<0?int(services.length):kind;
+    const [method,path,ok]=routes[s];
+    const p=rand(), error=p<(spike===2?.34:spike===1?.09:.018);
+    const warn=!error && p<(spike?.48:.095);
+    const fatal=error && rand()<.075;
+    const level=fatal?'FATAL':error?'ERROR':warn?'WARN':'INFO';
+    const status=fatal?503:error?[500,502,504][int(3)]:warn?[401,429,409,408][int(4)]:s===2?201:s===7?202:200;
+    const latency=Math.round(5+Math.pow(rand(),2)*([155,86,190,245,121,33,145,92][s])+
+      (error?270+rand()*530:warn?80+rand()*240:0)+(spike===1?390+rand()*490:0));
+    const message=fatal?'Connection pool exhausted · circuit open':error?['Upstream timeout while awaiting response','Request failed · internal server error','Database connection timeout'][int(3)]:
+      warn?({401:'Session token expired',429:'Rate limit exceeded · retry scheduled',409:'Version conflict · retrying operation',408:'Slow upstream response · retry pending'})[status]:
+      s===4?ok:s===5?ok+' user:'+int(99999):method+' '+path+'  '+ok;
+    const traceId=time.toString(16)+int(0xffffffff).toString(16).padStart(8,'0');
+    return {time,level,status,service:services[s],latency,message,traceId,method,path,raw:null,bytes:0};
+  }
+  function normalize(o,i) {
+    if(!o || typeof o!=='object'||Array.isArray(o)) fail('Record '+i+' must be a JSON object.');
+    const raw=JSON.stringify(o);
+    if(raw.length>262144) fail('Record '+i+' exceeds the 256 Ki character limit.');
+    let t=o.timestamp??o.time??o['@timestamp']??o.ts;
+    let time=t==null||t===''?Date.now():Number.isFinite(+t)?+t:Date.parse(t);
+    if(Math.abs(time)<1e11 && Number.isFinite(+t)) time*=1000;
+    if(!Number.isFinite(time)||Math.abs(time)>8640000000000000) fail('Invalid timestamp in record '+i);
+    const numberOrNull=(v,name)=>{
+      if(v==null||v==='')return null;
+      const n=Number(v);
+      if(!Number.isFinite(n)||n<0||n>1e12) fail('Invalid '+name+' in record '+i);
+      return n;
+    };
+    const status=numberOrNull(o.status??o.statusCode??o.status_code,'status');
+    const latency=numberOrNull(o.latency??o.durationMs??o.latency_ms??o.duration,'latency');
+    let level=string(o.level??o.severity,20).toUpperCase();
+    level=levels[level]||level;
+    if(!LEVELS.includes(level))level=status>=500?'ERROR':status>=400?'WARN':'INFO';
+    return {time:Math.round(time),status,latency,level,service:string(o.service??o.serviceName,100)||'unknown',
+      message:string(o.message??o.msg??o.body??raw,4096),traceId:string(o.traceId??o.trace_id,160),
+      method:string(o.method,16),path:string(o.path??o.url,2048),raw:o,bytes:raw.length};
+  }
+  function payload(r) {
+    return r.raw || {timestamp:new Date(r.time).toISOString(),level:r.level,service:r.service,status:r.status,
+      latency:r.latency,message:r.message,traceId:r.traceId,method:r.method,path:r.path};
+  }
+  // A state machine carries partial strings, quoted fields and nested JSON across UTF-8 chunks.
+  async function parseFile(file,mode,accept) {
+    const decoder=new TextDecoder('utf-8',{fatal:true});
+    let format=mode==='auto'?'':mode, part='', depth=0, quoted=false,escape=false;
+    let inArray=false,closed=false,needComma=false,afterComma=false,seen=false;
+    let field='',row=[],header=null,afterQuote=false,recordSize=0, count=0;
+    const emit=o=>accept(normalize(o,++count));
+    const csvEnd=()=>{
+      row.push(field); field='';afterQuote=false;recordSize=0;
+      if(row.length>1||row[0].trim()) {
+        if(!header) {
+          header=row.map(h=>h.trim());
+          if(header.length<2||new Set(header).size!==header.length||header.includes(''))fail('CSV needs unique column headers.');
+        } else {
+          if(row.length!==header.length)fail('CSV field count mismatch at record '+(count+1));
+          emit(Object.fromEntries(header.map((h,j)=>[h,row[j]])));
+        }
+      }
+      row=[];
+    };
+    function consume(c) {
+      if(!format) {
+        if(/\s/.test(c)) return;
+        format=c==='['||c==='{'?'json':'csv';
+      }
+      if(format==='csv') {
+        if(++recordSize>262144)fail('CSV record too large.');
+        if(quoted) {
+          if(c==='"'){quoted=false;afterQuote=true}
+          else field+=c;
+        } else if(c==='"'&&afterQuote){field+='"';afterQuote=false;quoted=true}
+        else if(c==='"'&&!field){quoted=true}
+        else if(c===','){row.push(field);field='';afterQuote=false}
+        else if(c==='\n'||c==='\r') csvEnd();
+        else if(afterQuote||c==='"')fail('Unexpected character in CSV record '+(count+1));
+        else field+=c;
+        return;
+      }
+      if(!depth) {
+        if(/\s/.test(c))return;
+        if(closed)fail('Unexpected data after the JSON array.');
+        if(!seen&&c==='['){seen=inArray=true;return}
+        if(inArray&&c===']'&&!afterComma){closed=true;return}
+        if(inArray&&needComma&&c===','){needComma=false;afterComma=true;return}
+        if(c!=='{'||needComma)fail('Expected a JSON object or array separator at record '+(count+1));
+        seen=true;afterComma=false;
+      }
+      part+=c;
+      if(part.length>262144)fail('JSON record too large.');
+      if(quoted) {
+        if(escape)escape=false;
+        else if(c==='\\')escape=true;
+        else if(c==='"')quoted=false;
+      } else if(c==='"')quoted=true;
+      else if(c==='{'||c==='['){if(++depth>80)fail('Record nesting exceeds 80 levels.')}
+      else if(c==='}'||c===']'){
+        if(--depth===0) {
+          let item;
+          try{item=JSON.parse(part)}catch{fail('Malformed JSON at record '+(count+1))}
+          emit(item);part='';needComma=inArray;
+        }
+      }
+    }
+    const step=cooperative?32768:131072;
+    let posted=0;
+    for(let offset=0;offset<file.size;offset+=step){
+      const end=Math.min(offset+step,file.size);
+      const chunk=decoder.decode(await file.slice(offset,end).arrayBuffer(),{stream:end<file.size});
+      for(let i=0;i<chunk.length;i++)consume(chunk[i]);
+      if(clock()-posted>100){send({type:'progress',value:end/file.size});posted=clock()}
+      if(cooperative)await tick();
+    }
+    if(quoted||depth||inArray&&!closed)fail('Incomplete data. Check quotes and closing brackets.');
+    if(format==='csv'&&(field||row.length||afterQuote))csvEnd();
+    if(!count)fail('No records found.');
+    return count;
+  }
+  // Lexer and recursive descent parser. Whitespace is implicit AND.
+  function compile(input,regex=false) {
+    const src=input.trim();
+    if(src.length>512)fail('Keep the query under 513 characters.');
+    if(!src)return ()=>true;
+    const line=r=>[r.level,r.service,r.status,r.latency,r.message,r.traceId,r.method,r.path].join(' ');
+    if(regex||src.startsWith('/')) {
+      const literal=src.match(/^\/(.*)\/([a-z]*)$/i);
+      if(!literal&&src.startsWith('/'))fail('Close the expression with / or /i.');
+      const body=literal?literal[1]:src, flags=literal?literal[2]:'i';
+      if(!/^[imu]*$/.test(flags))fail('Supported flags are i, m and u.');
+      if(body.length>128||/\\[1-9]|\(\?([=!<])|\)[+*{]|(\.\*){2}/.test(body))
+        fail('Use a shorter regex without backreferences, lookaround or repeated groups.');
+      if(cooperative && (body.match(/[*+{]/g)||[]).length>1)fail('In fallback mode use at most one unbounded quantifier.');
+      const re=new RegExp(body,flags);
+      return r=>re.test(line(r));
+    }
+    const tokens=[], scan=/\s+|"(?:\\.|[^"\\])*"|>=|<=|!=|[()=:<>]|[^\s"()=:<>!]+/gy;
+    let i=0,m;
+    while(i<src.length) {
+      scan.lastIndex=i;m=scan.exec(src);
+      if(!m)fail('Unexpected token or open quote at '+(i+1));
+      if(!/^\s/.test(m[0]))tokens.push(m[0]);
+      i=scan.lastIndex;
+    }
+    let p=0;
+    const val=t=>t.startsWith('"')?JSON.parse(t):t;
+    const peek=()=>String(tokens[p]||'').toUpperCase();
+    const fields={level:'level',service:'service',message:'message',status:'status',latency:'latency',traceid:'traceId',method:'method',path:'path',timestamp:'time'};
+    function term() {
+      const t=tokens[p++];
+      if(!t||/^(?:AND|OR|[):<>=!]+)$/i.test(t))fail('Expected a search term.');
+      if(t==='(') {const test=or(); if(tokens[p++]!==')')fail('Missing closing parenthesis.');return test}
+      if(t.toUpperCase()==='NOT'){const test=term();return r=>!test(r)}
+      if(!/^(?:>=|<=|!=|[=:<>])$/.test(tokens[p])) {
+        const word=val(t).toLowerCase();return r=>line(r).toLowerCase().includes(word);
+      }
+      const key=fields[t.toLowerCase()],op=tokens[p++],literal=tokens[p++];
+      if(typeof key!=='string')fail('Unknown field '+t);
+      if(!literal||/^(?:[():<>=!]+|AND|OR)$/i.test(literal))fail('Expected a value for '+t);
+      const numeric=['latency','status','time'].includes(key);
+      let want=val(literal).toLowerCase();
+      if(numeric) {
+        if(!want||!Number.isFinite(Number(want)))fail(t+' needs a number.');
+        want=Number(want);
+      } else if(![':', '=', '!='].includes(op))fail('Use : or = for text.');
+      const predicate=r=>{
+        if(r[key]==null)return false;
+        const v=numeric?r[key]:r[key].toLowerCase();
+        switch(op) {
+          case '>':return v>want;
+          case '<':return v<want;
+          case '>=':return v>=want;
+          case '<=':return v<=want;
+          case '!=':return v!==want;
+          case ':':return key==='message'?v.includes(want):v===want;
+          default:return v===want;
+        }
+      };
+      if((key==='service'||key==='level')&&(op==='='||op===':'))predicate.keys=[[key,want]];
+      return predicate;
+    }
+    function and() {
+      const group=[term()];
+      while(p<tokens.length&&peek()!==')'&&peek()!=='OR'){
+        if(peek()==='AND')p++;
+        group.push(term());
+      }
+      if(group.length===1)return group[0];
+      const predicate=r=>group.every(test=>test(r));
+      predicate.keys=group.flatMap(test=>test.keys||[]);
+      return predicate;
+    }
+    function or() {
+      const group=[and()];
+      while(peek()==='OR'){p++;group.push(and())}
+      return group.length===1?group[0]:r=>group.some(test=>test(r));
+    }
+    const test=or();
+    if(p!==tokens.length)fail('Unexpected closing parenthesis.');
+    return test;
+  }
+
+  function detect(bins) {
+    const history=[],alerts=[];
+    for(const b of bins) {
+      b.mean=b.samples?b.sum/b.samples:0;
+      b.rate=b.n?b.errors/b.n:0;
+      if(b.n<6)continue;
+      if(history.length>=10) {
+        for(const key of ['mean','rate']) {
+          const values=history.filter(x=>key==='rate'||x.samples>=6).map(x=>x[key]);
+          if(values.length<10||key==='mean'&&b.samples<6)continue;
+          const avg=values.reduce((a,x)=>a+x,0)/values.length;
+          const sd=Math.sqrt(values.reduce((a,x)=>a+(x-avg)**2,0)/values.length);
+          const floor=key==='mean'?Math.max(5,avg*.15):Math.max(.012,Math.sqrt(avg*(1-avg)/b.n));
+          const z=(b[key]-avg)/Math.max(sd,floor);
+          if(z>=3.5) b.flags.push({name:key==='mean'?'Latency':'Error rate',z});
+        }
+        if(b.flags.length)alerts.push(b);
+      }
+      history.push(b);
+      if(history.length>20)history.shift();
+    }
+    return alerts;
+  }
+  let db=null, matched=new Int32Array(0), newest=0, oldest=0;
+  let simulation=false, liveStart=0, run=0;
+  async function project(ring,start,count,reset=false) {
+    let page=[];
+    for(let j=0;j<count;j++) {
+      const k=ring.slot(start+j),r=ring.rows[k];
+      page.push([k,r.id,r.time,r.level,r.service,r.status,r.latency,r.message.slice(0,360)]);
+      if(page.length===2048||j===count-1) {
+        send({type:'page',reset:reset&&j<2048,cap:ring.cap,page});
+        page=[];
+        if(cooperative||j%8192===8191)await tick();
+      }
+    }
+  }
+  async function loadDataset(msg) {
+    const ring=new Ring(msg.cap);
+    let received=0;
+    if(msg.file) {
+      received=await parseFile(msg.file,msg.mode,o=>ring.push(o));
+    } else {
+      received=msg.total;
+      const end=Date.now(),bins=120,weights=[];
+      for(let i=0;i<bins;i++)weights.push(.85+.17*Math.sin(i*.22)+.11*Math.cos(i*.53)+Math.random()*.33+([23,61,98].includes(i)?.63:0));
+      const total=weights.reduce((a,b)=>a+b);
+      let weight=0;
+      for(let i=0;i<bins;i++) {
+        const begin=ring.serial,stop=Math.round((weight+=weights[i])/total*received);
+        const spike=i===23||i===98?2:i===61?1:0;
+        for(let j=begin;j<stop;j++){
+          const time=Math.round(end-900000+(i+(j-begin)/(stop-begin))*7500);
+          ring.push(traffic(time,spike));
+          if(j%2048===2047&&cooperative)await tick();
+        }
+      }
+    }
+    await project(ring,0,ring.size,true);
+    db=ring;simulation=!msg.file;liveStart=Date.now();run=0;
+    matched=new Int32Array(0);
+    await query(msg.spec,{loaded:true,received});
+  }
+  function bounds(){
+    if(db.ordered&&db.size) {
+      oldest=db.rows[db.slot(0)].time;
+      newest=db.last;
+    }else {
+      oldest=Infinity;newest=-Infinity;
+      for(let i=0;i<db.size;i++){const t=db.rows[i].time;oldest=Math.min(oldest,t);newest=Math.max(newest,t)}
+      if(!db.size)oldest=newest=Date.now();
+    }
+  }
+  // Bottom-up mergesort yields between runs in the main-thread fallback.
+  async function sortSlots(ids,compare) {
+    if(!cooperative) return ids.sort(compare);
+    let dst=new Int32Array(ids.length),last=clock();
+    for(let width=1;width<ids.length;width*=2){
+      for(let i=0;i<ids.length;i+=width*2){
+        let a=i,b=i+width,mid=Math.min(b,ids.length),end=Math.min(i+2*width,ids.length);
+        for(let j=i;j<end;j++){
+          dst[j]=a<mid&&(b>=end||compare(ids[a],ids[b])<=0)?ids[a++]:ids[b++];
+          if((j&4095)===0&&clock()-last>7){await tick();last=clock()}
+        }
+      }
+      [ids,dst]=[dst,ids];
+    }
+    return ids;
+  }
+  function serviceList(){
+    const names=[];
+    for(const g of db.services.groups.values()){
+      names.push(db.rows[g.head].service);
+      if(names.length===500)break;
+    }
+    return names.sort();
+  }
+  async function query(s,extra={}) {
+    const begin=clock(),test=compile(s.q,s.regex);
+    bounds();
+    const hi=s.range?s.range[1]:newest+1;
+    const lo=s.range?s.range[0]:s.window?Math.max(oldest,hi-s.window):oldest;
+    const step=Math.max(1,Math.ceil((hi-lo)/120));
+    const bins=Array.from({length:Math.max(1,Math.ceil((hi-lo)/step))},(_,i)=>({
+      start:lo+i*step,end:Math.min(hi,lo+(i+1)*step),n:0,levels:[0,0,0,0],errors:0,sum:0,samples:0,flags:[]
+    }));
+    const ids=new Int32Array(db.size),lat=new Float64Array(db.size);
+    let n=0,nlat=0,errors=0,last=clock();
+    const descending=s.sort==='time'&&s.dir===-1;
+    // Only mandatory conjuncts are safe prefilters. OR and NOT deliberately
+    // discard their children's hints. Always run the complete predicate too.
+    const hints=[...(test.keys||[])];
+    if(s.level)hints.push(['level',s.level.toLowerCase()]);
+    if(s.service)hints.push(['service',s.service.toLowerCase()]);
+    let plan=null;
+    for(const [key,value] of hints){
+      const list=(key==='level'?db.levels:db.services).list(value);
+      if(!plan||list.n<plan.n)plan=list;
+    }
+    let cursor=plan?(descending?plan.last:plan.first):-1;
+    const candidates=plan?plan.n:db.size;
+    for(let i=0;i<candidates;i++){
+      if((i&1023)===0&&cooperative&&clock()-last>6){await tick();last=clock()}
+      const k=plan?cursor:db.slot(descending?db.size-i-1:i),r=db.rows[k];
+      if(plan)cursor=descending?plan.prev[k]:plan.next[k];
+      if(r.time<lo||r.time>=hi||s.service&&s.service.toLowerCase()!==r.service.toLowerCase()||s.level&&s.level!==r.level||!test(r))continue;
+      ids[n++]=k;
+      const b=bins[Math.floor((r.time-lo)/step)];
+      b.n++;b.levels[LEVELS.indexOf(r.level)]++;
+      if(isError(r)){errors++;b.errors++}
+      if(r.latency!=null){lat[nlat++]=r.latency;b.sum+=r.latency;b.samples++}
+    }
+    const scan=clock()-begin;
+    let result=ids.subarray(0,n);
+    if(s.sort!=='time'||!db.ordered) {
+      const key=s.sort;
+      result=await sortSlots(result,(a,b)=>{
+        let x=db.rows[a][key],y=db.rows[b][key];
+        if(key==='level'){x=LEVELS.indexOf(x);y=LEVELS.indexOf(y)}
+        if(x==null||y==null)return (x==null)-(y==null);
+        return (x>y?1:x<y?-1:0)*s.dir;
+      });
+    }
+    const sorted=lat.subarray(0,nlat).sort();
+    const pct=f=>nlat?sorted[Math.ceil(nlat*f)-1]:null;
+    const alerts=detect(bins);
+    matched=result;
+    const transfer=matched.slice();
+    send({type:'result',...extra,version:s.version,slots:transfer,bins,step,lo,hi,alerts,scan,
+      ms:clock()-begin,cap:db.cap,size:db.size,candidates,errors,p50:pct(.5),p95:pct(.95),p99:pct(.99),
+      rate:n/Math.max(1,(hi-lo)/1000),services:serviceList(),
+      simulation},[transfer.buffer]);
+  }
+  async function live(msg) {
+    const now=Date.now(),elapsed=clamp(now-liveStart,200,1500);
+    const count=Math.round((92+Math.random()*47)*elapsed/1000);
+    const spike=++run%83<7&&run>7?(Math.floor(run/83)%2?1:2):0;
+    for(let i=1;i<=count;i++)db.push(traffic(Math.round(now-elapsed+i*elapsed/count),spike));
+    liveStart=now;
+    await project(db,db.size-count,count);
+    await query(msg.spec,{live:true});
+  }
+  // Generated traces are expanded deterministically on inspection, never retained per slot.
+  function spansFor(r) {
+    if(!r.traceId)return [];
+    if(!r.raw){
+      const d=r.latency;
+      const rows=[['api-gateway',null,0,1],['auth-service',0,.03,.12],['order-service',0,.18,.78],
+        ['postgres-db',2,.22,.45],['redis-cache',3,.26,.07],['payment-api',2,.7,.21]];
+      if(!rows.some(a=>a[0]===r.service))rows.push([r.service,2,.91,.04]);
+      return rows.map(([name,parent,start,len],i)=>({name,parent:parent==null?null:String(parent),id:String(i),start:start*d,duration:len*d}));
+    }
+    const rows=[],seen=new Set();
+    function add(x,j,base) {
+      if(!x||typeof x!=='object')return;
+      const id=string(x.spanId??x.span_id??x.id??j,100);
+      if(seen.has(id))return;
+      seen.add(id);
+      const offset=x.offsetMs??x.startOffset??x.offset??x.start;
+      const rawStart=x.startTime??x.timestamp;
+      let time=rawStart==null?base:Number.isFinite(+rawStart)?+rawStart:Date.parse(rawStart);
+      if(Math.abs(time)<1e11&&rawStart!=null&&Number.isFinite(+rawStart))time*=1000;
+      const start=offset!=null&&Number.isFinite(+offset)?base+Number(offset):Number.isFinite(time)?time:base;
+      const duration=Number(x.durationMs??x.duration??x.latency??0);
+      rows.push({id,parent:string(x.parentSpanId??x.parent_span_id??x.parent??'',100)||null,
+        name:string(x.service??x.name??r.service,100),start,duration:Number.isFinite(duration)&&duration>=0?duration:0});
+    }
+    if(Array.isArray(r.raw.spans)&&r.raw.spans.length)r.raw.spans.forEach((x,i)=>add(x,i,0));
+    else for(let i=0;i<db.size;i++) {
+      const other=db.rows[i];
+      if(other.traceId===r.traceId&&other.raw)add({...other.raw,service:other.service,latency:other.latency,timestamp:other.time},other.id,other.time);
+    }
+    const origin=rows.reduce((a,b)=>Math.min(a,b.start),Infinity);
+    return rows.map(x=>({...x,start:x.start-origin})).sort((a,b)=>a.start-b.start);
+  }
+  async function output(format) {
+    const csv=format==='csv',pieces=[],fields=['timestamp','level','service','status','latency','message','traceId','method','path'];
+    const quote=v=>{
+      const s=String(v??'');
+      return '"'+(/^[\s]*[=+@\-\t\r]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"';
+    };
+    pieces.push(csv?fields.join(',')+'\r\n':'[\n');
+    let part='';
+    for(let i=0;i<matched.length;i++) {
+      const r=db.rows[matched[i]];
+      part+=csv?[new Date(r.time).toISOString(),r.level,r.service,r.status,r.latency,r.message,r.traceId,r.method,r.path].map(quote).join(',')+'\r\n':
+        (i?',\n':'')+JSON.stringify(payload(r));
+      if(part.length>=262144){pieces.push(part);part='';if(cooperative)await tick()}
+    }
+    pieces.push(part,csv?'':'\n]');
+    send({type:'download',format,blob:new Blob(pieces,{type:csv?'text/csv;charset=utf-8':'application/json'})});
+  }
+  async function handle(msg) {
+    try {
+      switch(msg.type) {
+        case 'load':await loadDataset(msg);break;
+        case 'query':await query(msg.spec);break;
+        case 'tick':await live(msg);break;
+        case 'resize':{
+          const ring=new Ring(msg.cap);
+          for(let i=Math.max(0,db.size-ring.cap);i<db.size;i++) {
+            ring.push({...db.rows[db.slot(i)]});
+            if(cooperative&&i%4096===4095)await tick();
+          }
+          await project(ring,0,ring.size,true);db=ring;
+          await query(msg.spec,{resized:true});break;
+        }
+        case 'inspect':{
+          const r=db.rows[msg.slot];
+          if(!r||r.id!==msg.id)fail('Event expired. Select another row.');
+          send({type:'details',id:r.id,slot:msg.slot,row:{...r,raw:null},data:payload(r),spans:spansFor(r)});break;
+        }
+        case 'export':await output(msg.format);break;
+      }
+    } catch(error) {
+      send({type:'error',op:msg.type,message:error.message,version:msg.spec?.version});
+    }
+  }
+  let queue=Promise.resolve();
+  return message=>queue=queue.then(()=>handle(message));
+}
+
+function pulseApp(createEngine,readme) {
+  'use strict';
+  const root=document.getElementById('pulse');
+  const $=id=>root.querySelector('#'+id);
+  const css=document.getElementById('pulse-styles').textContent;
+  const initial=root.outerHTML;
+  function source() {
+    return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseStream · Telemetry explorer</title>\n<style id="pulse-styles">'+css+'</style></head>\n<body>'+initial+
+      '\n<script>\n'+createEngine.toString()+'\n'+pulseApp.toString()+'\npulseApp(createEngine,'+JSON.stringify(readme)+');\n<\/script></body></html>';
+  }
+  const paths={
+    stack:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+    upload:'M4 15v5h16v-5 M12 16V3 M6 9l6-6 6 6',
+    download:'M4 15v5h16v-5 M12 3v12 M6 9l6 6 6-6',
+    moon:'M20 15a9 9 0 01-11-11A9 9 0 1020 15z',
+    sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M17 12a5 5 0 11-10 0 5 5 0 0110 0',
+    settings:'M4 7h5m4 0h7M4 17h10m4 0h2 M13 7a2 2 0 11-4 0 2 2 0 014 0M18 17a2 2 0 11-4 0 2 2 0 014 0',
+    play:'M6 4l13 8-13 8z',pause:'M8 5v14M16 5v14',chev:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',right:'M9 6l6 6-6 6',
+    search:'M17 10a7 7 0 11-14 0 7 7 0 0114 0 M15 15l6 6',close:'M6 6l12 12M18 6L6 18',
+    check:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M8 12l3 3 5-6',
+    error:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M12 7v6m0 3v.1',
+    bookmark:'M6 3h12v18l-6-4-6 4z',clock:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M12 6v6l4 2',
+    reset:'M3 10a9 9 0 119 11 9 9 0 01-8-5M3 4v6h6',
+    pulse:'M2 12h5l3-9 4 18 3-9h5',timer:'M20 14a8 8 0 11-16 0 8 8 0 0116 0M10 2h4M12 14l3-4m2-2 2-2',
+    alert:'M12 3L2 21h20L12 3zM12 10v4m0 3v.2',
+    database:'M4 6a8 3 0 1016 0 8 3 0 10-16 0v12a8 3 0 0016 0V6M4 12a8 3 0 0016 0',
+    bars:'M4 20V9m5 11V4m5 16v-7m5 7V7',expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+    shrink:'M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6',list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+    filter:'M3 5h18M6 12h12M9 19h6',box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
+    columns:'M3 4h18v16H3zM9 4v16M15 4v16',
+    help:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M9 9a3 3 0 116 0c0 2-3 2-3 4m0 3v.2',
+    sort:'M8 4v16M4 8l4-4 4 4m4-4v16m-4-4 4 4 4-4',down:'M12 4v16m-6-6 6 6 6-6',
+    copy:'M8 8h12v13H8zM4 16H3V3h12v1'
+  };
+  const icon=(k,size=16)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='pause'?3.6:1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+  root.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+  root.querySelectorAll('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i,i.dataset.i==='chev'?14:17));
+  const fmt=x=>x.toLocaleString('en-US');
+  const compact=x=>x>=1000?+(x/1000).toFixed(1)+'k':String(x);
+  const clockText=t=>new Date(t).toISOString().slice(11,23);
+  const stamp=t=>new Date(t).toISOString().replace('T',' ').replace('Z',' UTC');
+  const ms=x=>x==null?'—':String(+x.toFixed(2));
+  const colors={INFO:'var(--blue)',WARN:'var(--yellow)',ERROR:'var(--red)',FATAL:'var(--purple)'};
+  const levels=Object.keys(colors);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const escape=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const on=(id,fn)=>$(id).onclick=fn;
+  const node=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+  function button(label,action,cls=''){
+    const b=node('button',cls,label);b.onclick=action;return b;
+  }
+  const defaults={theme:'dark',cap:100000,columns:[true,true,true,true,true,true],saved:[]};
+  let prefs=defaults;
+  try{
+    const p=JSON.parse(localStorage.getItem('pulsestream.v1'));
+    if(p&&['dark','light'].includes(p.theme)&&[50000,100000,250000].includes(p.cap)&&
+      Array.isArray(p.columns)&&p.columns.length===6&&p.columns.some(Boolean)&&Array.isArray(p.saved)&&
+      p.saved.every(x=>typeof x.q==='string'&&typeof x.regex==='boolean'))prefs=p;
+  }catch{}
+  let noteTimer;
+  function notify(message) {
+    clearTimeout(noteTimer);$('notice').textContent=message;$('notice').hidden=false;
+    noteTimer=setTimeout(()=>$('notice').hidden=true,4200);
+  }
+  function save(){try{localStorage.setItem('pulsestream.v1',JSON.stringify(prefs))}catch{notify('Storage unavailable. Preferences apply to this session.')}}
+  function download(blob,name) {
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+  }
+  const query=$('query'),grid=$('grid'),drawer=$('drawer'),menu=$('menu'),suggest=$('suggest');
+  const fresh=()=>({q:'',regex:false,window:900000,range:null,level:'',service:'',sort:'time',dir:-1,version:0});
+  let state=fresh(),version=0,data=null,rows=[],pending=null,write=[],live=true,loading=true,working=false;
+  let selected=-1,detail=null,worker=null,post,workerURL='',watchdog,delay,lastLoad,invalid=false,queued=false;
+  let sourceName='Simulation',paintQueued=false,bench=false;
+  const loadingUI=(v,msg='Generating events…')=>{loading=v;$('busy').hidden=!v;$('progress').textContent=msg};
+  const spec=()=>({...state,version});
+  function setLive(v){
+    live=v;$('play').className=v?'live':'';
+    $('play').innerHTML=v?'Live '+icon('pause',14):icon('play',14)+' Live';
+    $('play').title=v?'Pause live simulation':'Start simulated traffic';
+    $('play').setAttribute('aria-label',$('play').title);
+  }
+  function validate(msg=''){
+    invalid=Boolean(msg);$('validation').hidden=!msg;$('validation').textContent=msg;
+    $('valid').innerHTML=icon(msg?'error':'check');$('valid').title=msg||'Valid query';$('valid').classList.toggle('bad',!!msg);
+    $('searchbox').classList.toggle('invalid',!!msg);query.setAttribute('aria-invalid',String(!!msg));
+    $('export').disabled=!!msg||!data?.slots.length;
+  }
+  function disposeWorker(){
+    clearTimeout(watchdog);worker?.terminate();worker=null;
+    if(workerURL)URL.revokeObjectURL(workerURL);workerURL='';
+  }
+  function fallback(reason) {
+    disposeWorker();
+    const accept=createEngine(handle,true);
+    post=m=>{accept(m).catch(fault)};
+    $('engineState').textContent='Main thread';$('engineState').title=reason;
+    if(lastLoad) {
+      version++;working=false;pending=null;write=[];state=fresh();state.window=lastLoad.file?0:900000;
+      query.value='';sync();loadingUI(true,'Loading in compatibility mode…');
+      post({...lastLoad,spec:spec()});
+      notify('Worker unavailable. Using cooperative processing.');
+    }
+  }
+  function initWorker(){
+    try{
+      const code='"use strict";\n'+createEngine.toString()+'\nconst handle=createEngine((m,t)=>self.postMessage(m,t||[]),false);self.onmessage=e=>handle(e.data);';
+      workerURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+      worker=new Worker(workerURL);
+      worker.onmessage=e=>handle(e.data);
+      worker.onerror=e=>{e.preventDefault();fallback('Worker blocked or interrupted')};
+      worker.onmessageerror=()=>fallback('Message transfer failed');
+      post=m=>worker.postMessage(m);$('engineState').textContent='Web Worker';
+    }catch{fallback('Worker unavailable')}
+  }
+  function fault(e){
+    working=false;loadingUI(false);setLive(false);clearTimeout(watchdog);
+    notify('Operation stopped. '+(e?.message||'Try reloading the dataset.'));
+  }
+  function request(type='query'){
+    if(loading)return;
+    if(working){queued=true;return}
+    working=true;queued=false;
+    post({type,spec:spec()});
+    if(worker&&(state.regex||state.q.startsWith('/')))watchdog=setTimeout(()=>{
+      fallback('Regex time limit exceeded');notify('Query timed out. Reloading the original dataset without the query.');
+    },4000);
+  }
+  let nextLoad=null;
+  function load(file=null,total=100000,autoplay=false) {
+    queued=false;clearTimeout(delay);closeMenus();closeDrawer();setLive(false);
+    const next=fresh();next.window=file?0:900000;
+    nextLoad={type:'load',cap:prefs.cap,total,file,mode:file&&/\.csv$/i.test(file.name||'')?'csv':'auto',spec:{...next,version:++version},autoplay};
+    validate();loadingUI(true,file?'Reading records…':'Generating '+fmt(total)+' events…');
+    if(!data)lastLoad=nextLoad;
+    post(nextLoad);
+  }
+  function handle(msg) {
+    if(msg.type==='progress'){$('progress').textContent='Reading records · '+Math.round(msg.value*100)+'%';return}
+    if(msg.type==='page'){
+      if(msg.reset)pending=new Array(msg.cap);
+      if(pending){for(const record of msg.page)pending[record[0]]=record}
+      else write.push(...msg.page);
+      return;
+    }
+    if(msg.type==='details'){
+      if(rows[data.slots[selected]]?.[1]===msg.id)showDetail(msg);
+      return;
+    }
+    if(msg.type==='download'){
+      loadingUI(false);download(msg.blob,'PulseStream-'+Date.now()+'.'+msg.format);return;
+    }
+    clearTimeout(watchdog);working=false;
+    if(msg.type==='error'){
+      if(msg.op==='load'&&data){version=data.version;query.value=state.q;sync()}
+      pending=null;write=[];loadingUI(false);nextLoad=null;
+      if(msg.op==='query'||msg.op==='tick'){
+        if(msg.version===version)validate(msg.message);
+        if(queued)request();
+       }else {
+        notify(msg.message);
+        if(msg.op==='load'&&data)request();
+      }
+      return;
+    }
+    if(msg.type!=='result')return;
+    if(msg.loaded||msg.resized) {
+      if(pending)rows=pending;
+      pending=null;write=[];selected=-1;grid.scrollTop=0;
+      if(msg.loaded){
+        const file=(nextLoad||lastLoad)?.file;
+        state=fresh();state.window=file?0:900000;query.value='';
+        if(nextLoad){lastLoad=nextLoad;nextLoad=null}
+        sourceName=file?.name|| (file?'Pasted payload':'Simulation');
+        $('source').textContent=sourceName;$('source').title=sourceName;
+        setLive(Boolean(lastLoad.autoplay&&!file));
+        if(msg.received>msg.cap)notify('Kept the latest '+fmt(msg.cap)+' of '+fmt(msg.received)+' records.');
+        else if(file)notify('Imported '+fmt(msg.size)+' events.');
+      }
+      prefs.cap=msg.cap;lastLoad.cap=msg.cap;
+      if(msg.resized)save();
+      loadingUI(false);sync();
+    }else if(loading)return;
+    if(write.length){
+      const active=selected>=0?rows[data.slots[selected]]:null;
+      for(const r of write)rows[r[0]]=r;
+      write=[];
+      if(active)selected=active===rows[active[0]]?msg.slots.indexOf(active[0]):-1;
+    }
+    if(msg.version!==version&&!msg.loaded&&!msg.resized){
+      if(queued)request();
+      return;
+    }
+    data=msg;
+    validate();paintSummary();render();draw();
+    if(queued)request();
+  }
+  const fields=['time','level','service','status','latency','message'];
+  const headers=['Timestamp','Level','Service','Status','Latency','Message'];
+  const widths=[143,100,196,85,155,315];
+  const H=37,HEAD=36,over=6;
+  let pool=[],lastStart=-1;
+  function buildHeaders(){
+    const holder=$('headings');holder.replaceChildren();
+    let min=48,cols=[];
+    headers.forEach((label,i)=>{
+      if(!prefs.columns[i])return;
+      min+=widths[i];cols.push('minmax('+widths[i]+'px,'+(i===5?6:i===2?1.5:1)+'fr)');
+      const active=state.sort===fields[i];
+      const b=button(label,()=>{
+        state.dir=state.sort===fields[i]?-state.dir:1;state.sort=fields[i];
+        setLive(false);buildHeaders();change();
+      });
+      b.setAttribute('role','columnheader');
+      if(active)b.setAttribute('aria-sort',state.dir===1?'ascending':'descending');
+      b.insertAdjacentHTML('beforeend',icon(active?(state.dir>0?'up':'down'):'sort',13));holder.append(b);
+    });
+    root.style.setProperty('--cols',cols.join(' ')+' 16px');
+    root.style.setProperty('--minimum',min+'px');
+    $('spacer').replaceChildren();pool=[];lastStart=-1;
+  }
+  function makeRow(){
+    const e=node('div','row');e.setAttribute('role','row');
+    const cells=headers.map((_,i)=>{
+      const cell=node('span','cell c'+i);cell.setAttribute('role','gridcell');
+      if(prefs.columns[i])e.append(cell);
+      return cell;
+    });
+    const arrow=node('i');arrow.innerHTML=icon('right',14);e.append(arrow);
+    const item={e,cells,index:-1,record:null};
+    e.onclick=()=>inspect(item.index);
+    $('spacer').append(e);return item;
+  }
+  const swatches=['var(--accent)','var(--blue)','var(--yellow)','var(--purple)','var(--green)','#e782b8','#62b4ba','#a0b5d5'];
+  function serviceColor(s){let h=0;for(let i=0;i<s.length;i++)h=(31*h+s.charCodeAt(i))|0;return swatches[h&7]}
+  function paintRow(item,i,r){
+    const [slot,id,time,level,service,status,latency,message]=r,c=item.cells;
+    if(item.index!==i) {
+      item.index=i;item.e.style.transform='translateY('+(i*H)+'px)';
+      item.e.setAttribute('aria-rowindex',i+2);
+    }
+    if(item.record!==r) {
+      item.record=r;
+      c[0].textContent=clockText(time);c[0].title=stamp(time);
+      c[1].textContent=level;c[1].style.setProperty('--c',colors[level]);
+      c[2].textContent=service;c[2].style.setProperty('--c',serviceColor(service));
+      c[3].textContent=status??'—';
+      c[3].style.setProperty('--c',status>=500?'var(--red)':status>=400?'var(--yellow)':status>=200&&status<300?'var(--green)':'var(--muted)');
+      c[4].textContent=latency==null?'—':ms(latency)+' ms';
+      c[4].style.setProperty('--c',latency>=500?'var(--red)':latency>=200?'var(--yellow)':'var(--green)');
+      c[4].style.setProperty('--pct',clamp((latency||0)/5,0,100)+'%');
+      c[5].textContent=message;
+    }
+    item.e.classList.toggle('selected',i===selected);
+  }
+  // Modulo assignment preserves the DOM node for each row that stays in view.
+  function render(scrollOnly=false) {
+    if(!data)return;
+    const n=data.slots.length,visible=Math.ceil((grid.clientHeight-HEAD)/H)+1;
+    const count=Math.min(n,Math.max(1,visible+over*2));
+    const start=clamp(Math.floor(grid.scrollTop/H)-over,0,n-count);
+    if(scrollOnly&&start===lastStart&&pool.length===count)return;
+    lastStart=start;
+    if(!scrollOnly){
+      grid.setAttribute('aria-rowcount',n+1);$('spacer').style.height=n*H+'px';$('empty').hidden=!!n;
+    }
+    while(pool.length>count)pool.pop().e.remove();
+    while(pool.length<count)pool.push(makeRow());
+    for(let i=start;i<start+count;i++)paintRow(pool[i%count],i,rows[data.slots[i]]);
+    $('dom').textContent='DOM: '+pool.length+' / '+fmt(n)+' rows';
+  }
+  grid.addEventListener('scroll',()=>{
+    if(grid.scrollTop>H&&live)setLive(false);
+    if(!paintQueued){paintQueued=true;requestAnimationFrame(()=>{paintQueued=false;render(true)})}
+  },{passive:true});
+  function select(i) {
+    if(!data?.slots.length)return;
+    setLive(false);selected=clamp(i,0,data.slots.length-1);
+    const top=selected*H,view=grid.clientHeight-HEAD;
+    if(top<grid.scrollTop)grid.scrollTop=top;
+    else if(top+H>grid.scrollTop+view)grid.scrollTop=top+H-view;
+    render();
+  }
+  function inspect(i) {
+    if(!data?.slots.length||i<0||i>=data.slots.length)return;
+    select(i);closeMenus();
+    const slot=data.slots[i],id=rows[slot][1];post({type:'inspect',slot,id});
+  }
+
+  function paintSummary() {
+    const n=data.slots.length;
+    $('count').textContent=fmt(n);
+    $('rate').textContent=fmt(+data.rate.toFixed(1));
+    $('errorRate').textContent=n?(100*data.errors/n).toFixed(2):'—';
+    for(const p of ['p50','p95','p99']){
+      $(p).textContent=ms(data[p]);$(p).title=ms(data[p])+' ms';
+    }
+    $('nAlerts').textContent=data.alerts.length;
+    $('used').textContent=compact(data.size);$('capacity').textContent='/ '+compact(data.cap)+' events';
+    $('fill').style.width=(100*data.size/data.cap)+'%';
+    $('buffer').title=fmt(data.size)+' / '+fmt(data.cap)+' slots · Change capacity';
+    $('speed').textContent='Query: '+data.scan.toFixed(1)+' ms / '+fmt(data.size);
+    $('speed').title=data.scan.toFixed(1)+' ms across '+fmt(data.size)+' records · '+fmt(data.candidates)+' candidates · '+data.ms.toFixed(1)+' ms including sort and aggregates';
+    $('interval').textContent=(data.step>=1000?+(data.step/1000).toFixed(2)+' s':data.step+' ms')+' buckets · UTC';
+    $('timeline').setAttribute('aria-label',fmt(n)+' events from '+stamp(data.lo)+' to '+stamp(data.hi-1)+'. '+data.alerts.length+' anomalous buckets. Drag to zoom.');
+  }
+  const timeline=$('timeline'),plot=$('plot');
+  let geometry,drag=null,hover=-1;
+  function canvas(c) {
+    const w=c.clientWidth,h=c.clientHeight;
+    if(!w||!h)return null;
+    const dpi=window.devicePixelRatio||1;
+    if(c.width!==Math.round(w*dpi)||c.height!==Math.round(h*dpi)){c.width=Math.round(w*dpi);c.height=Math.round(h*dpi)}
+    const ctx=c.getContext('2d');
+    if(!ctx)return null;
+    ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,w,h);
+    return {ctx,w,h};
+  }
+  function spark(id,values,color) {
+    const stats=canvas($(id));if(!stats)return;
+    const {ctx,w,h}=stats;
+    const min=Math.min(...values),max=Math.max(...values);
+    ctx.beginPath();
+    values.forEach((v,i)=>{
+      const x=i*w/Math.max(1,values.length-1),y=h-5-(h-10)*(v-min)/Math.max(.00001,max-min);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.lineWidth=1.5;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.stroke();
+    ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+    const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,color);grad.addColorStop(1,color+'00');
+    ctx.globalAlpha=.28;ctx.fillStyle=grad;ctx.fill();ctx.globalAlpha=1;
+  }
+  function draw() {
+    if(!data||root.classList.contains('focus'))return;
+    const style=getComputedStyle(root),color=k=>style.getPropertyValue('--'+k).trim();
+    const {bins}=data;
+    const average=fn=>Array.from({length:Math.ceil(bins.length/3)},(_,j)=>{
+      const list=bins.slice(j*3,j*3+3);return list.reduce((sum,b)=>sum+fn(b),0)/list.length;
+    });
+    spark('flow',average(b=>b.n),color('green'));
+    spark('errors',average(b=>b.rate),color('red'));
+    spark('issues',bins.map(b=>b.flags.length?1:0),color('yellow'));
+    const stats=canvas(timeline);if(!stats)return;
+    const {ctx,w,h}=stats;
+    const left=43,right=w-9,bottom=h-25,top=18,height=bottom-top,width=right-left,bw=width/bins.length;
+    geometry={left,right,bw};
+    const max=Math.max(1,...bins.map(b=>b.n)),round=10**Math.floor(Math.log10(max));
+    const ceiling=Math.max(4,Math.ceil(max/round*2)*round/2);
+    const chartColors=[color('bar'),color('yellow'),color('red'),color('purple')];
+    ctx.font='11px Consolas, monospace';ctx.textBaseline='middle';
+    for(let i=0;i<=4;i++){
+      const y=bottom-height*i/4;
+      ctx.fillStyle=color('stroke');ctx.fillRect(left,Math.floor(y),width,1);
+      ctx.fillStyle=color('muted');ctx.textAlign='right';ctx.fillText(compact(Math.round(ceiling*i/4)),left-8,y);
+    }
+    const grad=ctx.createLinearGradient(0,top,0,bottom);
+    grad.addColorStop(0,color('blue'));grad.addColorStop(1,color('bar'));
+    bins.forEach((b,i)=>{
+      const x=left+i*bw,gap=Math.min(2,bw*.23),barW=Math.max(.5,bw-gap);
+      let y=bottom;
+      b.levels.forEach((n,k)=>{
+        if(!n)return;
+        const size=n/ceiling*height;
+        y-=size;ctx.fillStyle=k?chartColors[k]:grad;ctx.fillRect(x+gap/2,y,barW,size);
+      });
+      if(i===hover){ctx.fillStyle=color('muted');ctx.globalAlpha=.22;ctx.fillRect(x,top,bw,height);ctx.globalAlpha=1}
+      if(b.flags.length){
+        ctx.strokeStyle=color('red');ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x+bw/2,13);ctx.lineTo(x+bw/2,bottom);ctx.stroke();ctx.setLineDash([]);
+        ctx.save();ctx.translate(x+bw/2,8);ctx.rotate(Math.PI/4);ctx.fillStyle=color('red');ctx.fillRect(-4.3,-4.3,8.6,8.6);ctx.restore();
+      }
+    });
+    const labels=clamp(Math.floor(width/100),1,12),range=data.hi-data.lo;
+    ctx.fillStyle=color('muted');
+    for(let i=0;i<=labels;i++){
+      const time=data.lo+(range-1)*i/labels;
+      ctx.textAlign=i===0?'left':i===labels?'right':'center';
+      const label=range>86400000?new Date(time).toISOString().slice(5,16).replace('T',' '):clockText(time).slice(0,range<20000?12:8);
+      ctx.fillText(label,left+i*width/labels,bottom+16);
+    }
+  }
+  function bucket(e) {
+    const {left,bw}=geometry,x=e.clientX-timeline.getBoundingClientRect().left;
+    const index=clamp(Math.floor((x-left)/bw),0,data.bins.length-1);
+    if(e.clientY-timeline.getBoundingClientRect().top<17){
+      const mark=data.bins.findIndex((b,i)=>b.flags.length&&Math.abs(left+(i+.5)*bw-x)<9);
+      if(mark!==-1)return mark;
+    }
+    return index;
+  }
+  function hideTip(){hover=-1;$('tooltip').hidden=true;draw()}
+  timeline.onpointerdown=e=>{
+    if(!data||!geometry||e.button!==0)return;
+    setLive(false);timeline.setPointerCapture(e.pointerId);drag=bucket(e);hideTip();
+  };
+  timeline.onpointermove=e=>{
+    if(!geometry||!data)return;
+    const index=bucket(e),{left,bw}=geometry;
+    if(drag!==null){
+      const brush=$('brush');brush.hidden=false;brush.style.left=left+Math.min(index,drag)*bw+'px';
+      brush.style.width=(Math.abs(index-drag)+1)*bw+'px';return;
+    }
+    if(index===hover)return;
+    hover=index;draw();
+    const b=data.bins[index],tip=$('tooltip');
+    tip.textContent=clockText(b.start)+' UTC\n'+fmt(b.n)+' events\n'+levels.map((l,i)=>l+' '+b.levels[i]).join('  ')+'\n'+
+      'Mean '+(b.samples?ms(b.mean)+' ms':'—')+' · '+(b.rate*100).toFixed(1)+'% errors'+
+      b.flags.map(f=>'\n◆ '+f.name+'  z = '+f.z.toFixed(1)).join('');
+    tip.hidden=false;
+    const pos=left+(index+1)*bw;
+    tip.style.left=clamp(pos+tip.offsetWidth+10>plot.clientWidth?pos-tip.offsetWidth-bw-9:pos+9,0,Math.max(0,plot.clientWidth-tip.offsetWidth))+'px';
+  };
+  timeline.onpointerup=e=>{
+    if(drag===null)return;
+    const end=bucket(e),a=Math.min(drag,end),b=Math.max(drag,end);
+    drag=null;$('brush').hidden=true;
+    zoom(data.bins[a].start,data.bins[b].end);
+  };
+  timeline.onpointercancel=()=>{drag=null;$('brush').hidden=true};
+  timeline.onpointerleave=hideTip;
+  function zoom(start,end){setLive(false);state.range=[start,end];hideTip();change()}
+  function refreshLayout(){render();draw()}
+  if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(refreshLayout);observer.observe(grid);observer.observe(plot);
+  }
+  window.addEventListener('resize',()=>{closeMenus();refreshLayout()});
+  function theme(){
+    root.dataset.theme=prefs.theme;
+    $('theme').innerHTML=icon(prefs.theme==='dark'?'sun':'moon',18);
+    $('theme').title='Switch to '+(prefs.theme==='dark'?'light':'dark')+' mode';draw();
+  }
+  on('theme',()=>{prefs.theme=prefs.theme==='dark'?'light':'dark';theme();save()});
+  on('chartSize',()=>{const big=$('chart').classList.toggle('big');root.classList.toggle('expanded',big);$('chartSize').innerHTML=icon(big?'shrink':'expand');refreshLayout()});
+  on('maximize',()=>{const full=root.classList.toggle('focus');$('maximize').innerHTML=icon(full?'shrink':'expand');refreshLayout()});
+  let menuAnchor=null;
+  function closeMenus(){menu.hidden=suggest.hidden=true;menuAnchor=null;menu.replaceChildren()}
+  function popup(id,fill) {
+    if(!menu.hidden&&menuAnchor===id){closeMenus();return}
+    closeMenus();menuAnchor=id;fill(menu);menu.hidden=false;
+    const r=$(id).getBoundingClientRect(),base=root.getBoundingClientRect();
+    menu.style.left=clamp(r.right-base.left-menu.offsetWidth,6,root.clientWidth-menu.offsetWidth-6)+'px';
+    const below=r.bottom-base.top+6;
+    menu.style.top=(below+menu.offsetHeight>root.clientHeight?r.top-base.top-menu.offsetHeight-6:below)+'px';
+  }
+  function option(parent,label,fn,active=false) {
+    const b=button(label,()=>{closeMenus();fn()},active?'active':'');
+    if(active)b.insertAdjacentHTML('beforeend',icon('check',14));
+    parent.append(b);return b;
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.contains(e.target)&&!$(menuAnchor||'menu').contains(e.target)){menu.hidden=true;menuAnchor=null}
+    if(!$('searchbox').contains(e.target))suggest.hidden=true;
+  });
+  const windows=[[60000,'Last minute'],[300000,'Last 5 minutes'],[900000,'Last 15 minutes'],[3600000,'Last hour'],[86400000,'Last 24 hours'],[0,'All time']];
+  function sync(){
+    $('windowName').textContent=state.range?'Selected range':windows.find(x=>x[0]===state.window)[1];
+    $('time').title=state.range?stamp(state.range[0])+' to '+stamp(state.range[1]-1):'Relative to the newest event';
+    $('unzoom').hidden=!state.range;
+    $('levels').querySelector('span').textContent=state.level||'All levels';
+    $('services').querySelector('span').textContent=state.service||'All services';
+    $('regex').setAttribute('aria-pressed',String(state.regex));
+    $('erase').hidden=!query.value;$('slash').hidden=!!query.value;
+    $('legend').replaceChildren();
+    for(const l of [...levels,'Anomalies']){
+      const b=button(l,()=>l==='Anomalies'?anomalyMenu():pickLevel(l===state.level?'':l));
+      const mark=node('span','swatch'+(l==='Anomalies'?' diamond':''));
+      mark.style.setProperty('--c',colors[l]||'var(--red)');b.prepend(mark);
+      if(state.level&&l!==state.level&&l!=='Anomalies')b.className='off';
+      $('legend').append(b);
+    }
+  }
+  function change(debounce=0){
+    clearTimeout(delay);selected=-1;grid.scrollTop=0;state.q=query.value;version++;sync();
+    $('export').disabled=true;
+    if(debounce)delay=setTimeout(()=>request(),debounce);else request();
+  }
+  function reset(){
+    state=fresh();if(!data?.simulation)state.window=0;
+    query.value='';closeMenus();buildHeaders();change();
+  }
+  on('reset',reset);on('clearFilters',reset);on('unzoom',()=>{state.range=null;change()});
+  on('time',()=>popup('time',m=>windows.forEach(([value,label])=>option(m,label,()=>{
+    state.window=value;state.range=null;change();
+  },state.window===value&&!state.range))));
+  function pickLevel(l){state.level=l;change()}
+  on('levels',()=>popup('levels',m=>['',...levels].forEach(l=>option(m,l||'All levels',()=>pickLevel(l),state.level===l))));
+  on('services',()=>popup('services',m=>{
+    for(const s of ['',...(data?.services||[])])option(m,s||'All services',()=>{state.service=s;change()},state.service===s);
+    if(data?.services.length===500)m.append(node('small','','First 500 services. Search by service to see more.'));
+  }));
+  on('columns',()=>popup('columns',m=>{
+    m.append(node('small','','Visible columns'));
+    headers.forEach((h,i)=>{
+      const b=button(h,()=>{
+        if(prefs.columns[i]&&prefs.columns.filter(Boolean).length===1)return notify('Keep at least one visible column.');
+        prefs.columns[i]=!prefs.columns[i];update();buildHeaders();render();save();
+      });
+      const update=()=>{b.textContent=h;b.setAttribute('aria-pressed',String(prefs.columns[i]));if(prefs.columns[i])b.insertAdjacentHTML('afterbegin',icon('check',14))};
+      update();m.append(b);
+    });
+  }));
+  function anomalyMenu(){
+    popup('anomalies',m=>{
+      m.append(node('small','','Rolling baseline · z ≥ 3.5'));
+      if(!data?.alerts.length)m.append(node('small','','No flagged buckets in this view.'));
+      else data.alerts.forEach(b=>option(m,clockText(b.start)+' · '+b.flags.map(f=>f.name+' +'+f.z.toFixed(1)+'σ').join(' / '),()=>zoom(b.start,b.end)));
+    });
+  }
+  on('anomalies',anomalyMenu);
+  const examples=['level:ERROR service:payment-api latency>250','status>=500 AND "timeout"','level:WARN','latency>500','/timeout|retry/i'];
+  let hintIndex=-1;
+  function applyQuery(q,regex=false){query.value=q;state.regex=regex;closeMenus();change()}
+  function hints(){
+    if(state.regex){suggest.hidden=true;return}
+    hintIndex=-1;
+    const val=query.value,word=val.split(/\s/).pop(),prefix=val.slice(0,val.length-word.length);
+    const candidates=val?[...levels.map(l=>'level:'+l),...(data?.services||[]).map(s=>'service:'+JSON.stringify(s)), 'status>=500','latency>250','AND ','OR ','NOT ','"timeout"','traceId:']:
+      examples;
+    const matches=candidates.filter(s=>s.replace(/"/g,'').toLowerCase().startsWith(word.replace(/"/g,'').toLowerCase())&&s!==word).slice(0,7);
+    suggest.hidden=!matches.length;suggest.replaceChildren();
+    if(!matches.length)return;
+    suggest.append(node('small','',val?'Complete query':'Try a query'));
+    for(const s of matches)option(suggest,s,()=>{query.focus();applyQuery(prefix+s)});
+  }
+  query.onfocus=hints;query.onclick=hints;
+  query.oninput=()=>{change(180);hints()};
+  query.onkeydown=e=>{
+    const buttons=suggest.querySelectorAll('button');
+    if(!suggest.hidden&&['ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();hintIndex=(hintIndex+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+      buttons.forEach((b,i)=>b.classList.toggle('active',hintIndex===i));buttons[hintIndex].scrollIntoView({block:'nearest'});return;
+    }
+    if(e.key==='Enter'){
+      if(!suggest.hidden&&hintIndex>=0&&buttons[hintIndex])buttons[hintIndex].click();
+      else{closeMenus();change();query.blur()}
+    }
+    if(e.key==='Escape'){closeMenus();query.blur()}
+  };
+  on('erase',()=>{applyQuery('');query.focus()});
+  on('regex',()=>{state.regex=!state.regex;closeMenus();change()});
+  on('saved',()=>popup('saved',m=>{
+    const q=query.value.trim(),regex=state.regex;
+    if(q&&!invalid&&!prefs.saved.some(x=>x.q===q&&x.regex===regex))
+      option(m,'Save current query',()=>{prefs.saved.unshift({q,regex});prefs.saved.length=Math.min(60,prefs.saved.length);save()});
+    m.append(node('small','',prefs.saved.length?'Saved queries':'Type a query, then use this bookmark to save it.'));
+    prefs.saved.forEach((entry,i)=>{
+      const line=node('div','line');
+      option(line,(entry.regex?'Regex · ':'')+entry.q,()=>applyQuery(entry.q,entry.regex));
+      const remove=button('',()=>{prefs.saved.splice(i,1);save();closeMenus();$('saved').click()},'icon');
+      remove.innerHTML=icon('close');remove.setAttribute('aria-label','Remove saved query');line.append(remove);m.append(line);
+    });
+  }));
+
+  const modal=$('modal'),content=$('content');
+  function openDialog(title,html){
+    closeMenus();$('modalTitle').textContent=title;content.innerHTML=html;
+    if(!modal.open)modal.showModal();modal.scrollTop=0;
+  }
+  on('closeModal',()=>modal.close());
+  modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()};
+  function confirmAction(title,message,action,label='Continue'){
+    openDialog(title,'<p>'+escape(message)+'</p>');
+    const controls=node('div','line');
+    controls.append(node('div','grow'),button('Cancel',()=>modal.close()),button(label,()=>{modal.close();action()},'primary'));
+    content.append(controls);
+  }
+  function settings(){
+    openDialog('Explorer settings','<label>Ring buffer capacity<select id="cap">'+[50000,100000,250000].map(n=>'<option value="'+n+'">'+fmt(n)+' events</option>').join('')+'</select></label>'+
+      '<p class="hint">The oldest event is replaced when the ring is full. Reducing capacity keeps the newest arrivals.</p>'+
+      '<div class="line"><button id="applyCap" class="primary">Apply capacity</button><button id="bigData">Generate 250k</button></div>'+
+      '<h3>Performance</h3><p>Run a five-second scroll test on the current results. The test pauses live ingestion and restores your scroll position.</p>'+
+      '<button id="benchmark">Measure scroll performance</button>'+
+      '<h3>Project files</h3><div class="line"><button id="getSource">Download HTML</button><button id="getReadme">README.md</button><button id="copySource">Copy source</button></div>');
+    $('cap').value=String(prefs.cap);
+    on('applyCap',()=>{
+      const cap=+$('cap').value;
+      if(cap===prefs.cap){modal.close();return}
+      if(invalid||working||data?.version!==version){modal.close();notify('Wait for a valid query before resizing.');return}
+      const resize=()=>{
+        modal.close();setLive(false);loadingUI(true,'Resizing ring buffer…');
+        post({type:'resize',cap,spec:spec()});
+      };
+      if(cap<data.size)confirmAction('Reduce capacity?',fmt(data.size-cap)+' oldest arrivals will be removed.',resize,'Resize');
+      else resize();
+    });
+    on('bigData',()=>generate(250000));
+    on('benchmark',()=>{modal.close();benchmark()});
+    on('getSource',()=>download(new Blob([source()],{type:'text/html;charset=utf-8'}),'PulseStream.html'));
+    on('getReadme',()=>download(new Blob([readme],{type:'text/markdown;charset=utf-8'}),'README.md'));
+    on('copySource',()=>copyText(source()));
+  }
+  on('settings',settings);on('buffer',settings);
+  function generate(count){
+    const replace=()=>{prefs.cap=Math.max(count,prefs.cap);save();load(null,count,false)};
+    if(!data?.simulation||prefs.cap<count||sourceName!=='Simulation')
+      confirmAction('Generate '+compact(count)+' events?','Replace this dataset with simulated traffic'+(prefs.cap<count?' and raise the buffer to '+compact(count):'')+'?',replace,'Generate');
+    else {modal.close();replace()}
+  }
+  on('generate',()=>generate(100000));
+  on('play',()=>{
+    if(live){setLive(false);return}
+    const start=()=>{
+      setLive(true);selected=-1;grid.scrollTop=0;state.range=null;state.sort='time';state.dir=-1;buildHeaders();change();
+      if(!data?.simulation)$('source').textContent='Mixed stream';
+    };
+    if(!data?.simulation)confirmAction('Add simulated traffic?','Live events will enter the same ring as your imported data. When full, the oldest arrivals are evicted.',start,'Start live');
+    else start();
+  });
+  function importDialog(){
+    openDialog('Import events','<p>Import a UTF-8 file or paste records below. A successful import replaces the current dataset.</p>'+
+      '<button id="choose">'+icon('upload')+' Choose or drop JSON, NDJSON or CSV</button>'+
+      '<label for="paste">Raw payload</label><textarea spellcheck="false" id="paste" placeholder=\'{"level":"ERROR","service":"payment-api","message":"timeout","latency":420,"status":504}\'></textarea>'+
+      '<p class="hint">JSON objects, arrays, newline-delimited objects or CSV with headers. Data stays in this browser.</p><button id="parse" class="primary">Inspect payload</button>');
+    on('choose',()=>$('file').click());
+    on('parse',()=>{
+      const text=$('paste').value.trim();
+      if(!text){$('paste').focus();return}
+      modal.close();load(new Blob([text],{type:'text/plain'}));
+    });
+  }
+  on('ingest',importDialog);
+  $('file').onchange=e=>{const file=e.target.files[0];if(file){modal.close();load(file)}e.target.value=''};
+  root.addEventListener('dragover',e=>{
+    if(!Array.from(e.dataTransfer.types).includes('Files'))return;
+    e.preventDefault();if(!loading&&!modal.open)$('drop').hidden=false;
+  });
+  root.addEventListener('dragleave',e=>{if(!root.contains(e.relatedTarget))$('drop').hidden=true});
+  root.addEventListener('drop',e=>{
+    e.preventDefault();$('drop').hidden=true;
+    const file=e.dataTransfer.files[0];
+    if(!file||loading)return;
+    if(modal.open&&$('choose')){modal.close();load(file)}
+    else confirmAction('Import '+file.name+'?','A successful import replaces the current dataset. Only the last '+fmt(prefs.cap)+' arrivals are retained.',()=>load(file),'Import');
+  });
+  on('export',()=>popup('export',m=>{
+    m.append(node('small','',fmt(data.slots.length)+' filtered events'));
+    for(const f of ['JSON','CSV'])option(m,'Export '+f,()=>{
+      if(working||invalid||data.version!==version){notify('Wait for the current query to finish.');return}
+      loadingUI(true,'Preparing '+f+'…');post({type:'export',format:f.toLowerCase()});
+    });
+  }));
+  on('help',()=>openDialog('Search and shortcuts',
+    '<p><kbd>/</kbd> Search　<kbd>J</kbd> Next　<kbd>K</kbd> Previous　<kbd>Enter</kbd> Inspect　<kbd>Esc</kbd> Close</p>'+
+    '<p>Use exact field matches, numeric comparisons, quoted phrases, AND, OR, NOT and parentheses. The <code>.*</code> button treats the entire input as a regex.</p>'+
+    '<pre>'+escape(examples.join('\n'))+'</pre><p>Drag over the timeline to zoom. Select a red diamond to isolate a spike. Time filters end at the latest event, in UTC.</p>'+
+    '<p>Scrolling down or opening an event pauses live traffic. Select Live to resume at the top. Open settings for the scroll benchmark and source files.</p>'));
+  function closeDrawer(){
+    drawer.hidden=$('shade').hidden=true;detail=null;$('detail').replaceChildren();
+  }
+  on('closeDrawer',closeDrawer);on('shade',closeDrawer);
+  on('prev',()=>inspect(selected-1));on('next',()=>inspect(selected+1));
+  const grip=$('grip');
+  function resizeDrawer(width){drawer.style.width=clamp(width,Math.min(350,root.clientWidth),root.clientWidth)+'px'}
+  grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId);
+  grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId))resizeDrawer(root.getBoundingClientRect().right-e.clientX)};
+  grip.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();resizeDrawer(drawer.offsetWidth+(e.key==='ArrowLeft'?28:-28))}};
+  async function copyText(text){
+    try{await navigator.clipboard.writeText(text);if(!modal.open)notify('Copied to clipboard');else if($('copySource'))$('copySource').textContent='Copied'}
+    catch{
+      openDialog('Copy text','<textarea id="manualCopy" readonly></textarea><p>Use Ctrl+C or ⌘C to copy the selected text.</p>');
+      $('manualCopy').value=text;$('manualCopy').select();
+    }
+  }
+  function curl(row,data){
+    const quote=v=>"'"+String(v).replace(/'/g,"'\\''")+"'";
+    const path=row.path||'/';
+    const url=/^https?:\/\//i.test(path)?path:'https://'+(row.service.replace(/[^a-z0-9-]/gi,'')||'service')+'.example.invalid/'+path.replace(/^\/+/,'');
+    let cmd='curl -X '+quote(row.method||'GET');
+    if(data.headers&&typeof data.headers==='object'){
+      for(const [key,v] of Object.entries(data.headers)) {
+        if(/authorization|cookie|token|secret|api[-_]key/i.test(key))continue;
+        cmd+=' -H '+quote((key+': '+v).replace(/[\r\n]/g,' '));
+      }
+    }
+    const body=data.requestBody??data.body;
+    if(body!=null)cmd+=' --data-raw '+quote(typeof body==='string'?body:JSON.stringify(body));
+    return cmd+' --url '+quote(url);
+  }
+  function highlight(value){
+    return JSON.stringify(value,null,2).split(/("(?:\\.|[^"\\])*"\s*:?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g)
+      .map((v,i)=>i%2?'<span class="token-'+(v[0]==='"'?v.trimEnd().endsWith(':')?'key':'string':'literal')+'">'+escape(v)+'</span>':escape(v)).join('');
+  }
+  function waterfall(spans){
+    if(!spans.length)return '<p class="hint">No trace ID or span data on this event.</p>';
+    const total=spans.reduce((n,s)=>Math.max(n,s.start+s.duration),0);
+    const byId=new Map(spans.map(s=>[s.id,s]));
+    const parents=new Set(spans.map(s=>s.parent));
+    const children=spans.filter(s=>s.parent!=null||!parents.has(s.id));
+    const slow=(children.length?children:spans).reduce((a,b)=>a.duration>b.duration?a:b);
+    let html='<div class="line"><h3>Trace waterfall</h3><small>'+fmt(spans.length)+' spans · '+ms(total)+' ms</small></div>';
+    html+='<div class="water hint"><span>Service</span><span>Start offset</span>Duration</div><div id="spans"></div>';
+    if(spans.length>120)html+='<button id="moreSpans">Show more spans</button>';
+    if(spans.length>1)html+='<div class="hint">Longest downstream span · '+escape(slow.name)+' ('+ms(slow.duration)+' ms)</div>';
+    let pos=0;
+    detail.paint=()=>{
+      const target=$('spans'),stop=Math.min(pos+120,spans.length);
+      for(;pos<stop;pos++){
+        const s=spans[pos],hot=s===slow&&spans.length>1;
+        let depth=0,parent=s.parent;
+        while(parent!=null&&depth<6&&byId.has(parent)){depth++;parent=byId.get(parent).parent}
+        const line=node('div','water'+(hot?' hot':''));
+        line.style.setProperty('--c',hot?'var(--red)':serviceColor(s.name));
+        const name=node('span','',(depth?'↳ ':'')+s.name);
+        name.style.paddingLeft=(Math.min(depth,4)*7)+'px';
+        const rail=node('span','', '+'+ms(s.start)+' ms'),bar=node('b');
+        bar.style.marginLeft=(100*s.start/(total||1))+'%';bar.style.width=(100*s.duration/(total||1))+'%';
+        rail.append(bar);line.append(name,rail,node('span','',ms(s.duration)+' ms'));target.append(line);
+      }
+      if($('moreSpans'))$('moreSpans').hidden=pos>=spans.length;
+    };
+    return html;
+  }
+  function showDetail(msg){
+    detail=msg;const {row:r,data:raw,spans}=msg;
+    drawer.hidden=$('shade').hidden=false;
+    $('prev').disabled=selected===0;$('next').disabled=selected===data.slots.length-1;
+    $('detail').innerHTML='<div class="line"><span class="pill" style="--c:'+colors[r.level]+'">'+r.level+'</span><h3>'+escape(r.service)+'</h3><small>'+stamp(r.time)+'</small></div>'+
+      '<p class="mono">'+escape(r.message)+'</p>'+
+      '<div class="line"><small>Status '+(r.status??'—')+'　 Latency '+ms(r.latency)+' ms</small><div class="grow"></div><button id="curl">'+icon('copy')+' Copy as cURL</button></div>'+
+      (r.traceId?'<div class="mono">Trace　'+escape(r.traceId)+'</div>':'')+waterfall(spans)+
+      '<div class="line"><h3>Payload</h3><div class="grow"></div><button id="raw" aria-pressed="false">Raw JSON</button><button id="copy">'+icon('copy')+' Copy</button></div><pre id="json"></pre>';
+    $('detail').scrollTop=0;
+    detail.paint?.();if($('moreSpans'))on('moreSpans',detail.paint);
+    let plain=false;
+    const display=()=>{
+      $('raw').setAttribute('aria-pressed',String(plain));
+      if(plain)$('json').textContent=JSON.stringify(raw);
+      else $('json').innerHTML=highlight(raw);
+    };
+    display();
+    on('raw',()=>{plain=!plain;display()});on('copy',()=>copyText(JSON.stringify(raw,null,plain?0:2)));
+    on('curl',()=>copyText(curl(r,raw)));
+    $('closeDrawer').focus({preventScroll:true});
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||modal.open||loading||bench||e.defaultPrevented)return;
+    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    const key=e.key.toLowerCase();
+    if(key==='escape'){
+      if(!drawer.hidden){closeDrawer();grid.focus({preventScroll:true})}
+      else if(!menu.hidden||!suggest.hidden)closeMenus();
+      else if(root.classList.contains('focus'))$('maximize').click();
+    }else if(key==='/'){
+      e.preventDefault();closeDrawer();query.focus();query.select();
+    }else if(key==='j'||key==='k'){
+      e.preventDefault();closeMenus();
+      const next=selected<0?Math.floor(grid.scrollTop/H):selected+(key==='j'?1:-1);
+      if(drawer.hidden){grid.focus({preventScroll:true});select(next)}else inspect(next);
+    }else if(key==='enter'&&drawer.hidden&&!e.target.closest('button')){
+      e.preventDefault();inspect(selected<0?Math.floor(grid.scrollTop/H):selected);
+    }
+  });
+  let previous=performance.now(),frames=0,fpsHandle;
+  function frame(now){
+    frames++;
+    if(now-previous>=1000){
+      $('fps').textContent=Math.round(frames*1000/(now-previous))+' FPS';frames=0;previous=now;
+    }
+    fpsHandle=requestAnimationFrame(frame);
+  }
+  function benchmark(){
+    if(working||loading||!data||data.version!==version||data.slots.length<100||invalid)return notify('Wait for at least 100 matching rows.');
+    const startScroll=grid.scrollTop,intervals=[],max=grid.scrollHeight-grid.clientHeight;
+    let start=null,prev=0,peak=0;
+    bench=true;setLive(false);
+    function measure(now){
+      if(start==null)start=prev=now;
+      else intervals.push(now-prev);
+      prev=now;
+      const progress=Math.min(1,(now-start)/5000);
+      grid.scrollTop=Math.round(max*progress);render(true);
+      peak=Math.max(peak,pool.length);
+      if(progress<1&&!document.hidden){requestAnimationFrame(measure);return}
+      grid.scrollTop=startScroll;render();bench=false;
+      if(document.hidden||!intervals.length)return notify('Test interrupted. Keep the tab visible.');
+      intervals.sort((a,b)=>a-b);
+      const rate=1000*intervals.length/(now-start),p95=intervals[Math.ceil(.95*intervals.length)-1];
+      openDialog('Scroll benchmark','<p>'+fmt(data.slots.length)+' rows · '+peak+' peak mounted rows · '+(worker?'Web Worker':'Main thread')+'</p><p><strong>'+rate.toFixed(1)+' FPS</strong></p><p>95th percentile frame interval '+p95.toFixed(2)+' ms. '+intervals.filter(x=>x>20).length+' of '+intervals.length+' intervals exceeded 20 ms.</p><p class="hint">Five-second programmatic sweep. Animation frame timing depends on browser load, display refresh and power settings.</p>');
+    }
+    requestAnimationFrame(measure);
+  }
+  root.addEventListener('click',e=>{if(bench){e.preventDefault();e.stopPropagation()}},true);
+  window.addEventListener('error',e=>{if(e.error)fault(e.error)});
+  window.addEventListener('unhandledrejection',e=>fault(e.reason));
+  let interval;
+  function startTimers(){
+    fpsHandle=requestAnimationFrame(frame);
+    interval=setInterval(()=>{
+      if(live&&!loading&&!working&&!invalid&&!document.hidden&&drag===null&&!modal.open&&drawer.hidden&&data?.version===version)request('tick');
+    },1000);
+  }
+  window.addEventListener('pagehide',e=>{
+    clearInterval(interval);clearTimeout(delay);cancelAnimationFrame(fpsHandle);
+    if(!e.persisted){disposeWorker();rows=[];pending=null;data=detail=lastLoad=null}
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)startTimers()});
+  theme();sync();buildHeaders();initWorker();startTimers();
+  load(null,Math.min(100000,prefs.cap),true);
+}
+
+pulseApp(createEngine,"# PulseStream\n\nInvestigate latency spikes, HTTP failures and distributed traces in a single browser tab. PulseStream runs on HTML, CSS and vanilla JavaScript with no build step, external packages or backend. Imported data stays in the browser.\n\n## Quick start\n\n[Download the project](https://github.com/khakwanishahzaib007/Astra-web-development/archive/refs/heads/main.zip), extract it and open `index.html` in a current desktop browser. The app starts with 100,000 simulated events and a live stream. Click **Live** to pause.\n\nThe sliders button opens **Settings**. From there you can change the ring capacity, generate up to 250,000 events, run the scroll benchmark or save a standalone copy as `PulseStream.html`.\n\n## Investigate an incident\n\n1. Select **Generate 100k** to load a paused snapshot. Use **Live** to add simulated requests. The first session starts live.\n2. Click a red diamond to isolate its time bucket, or drag across several bars. Select **Reset zoom** to return to the previous window.\n3. Run `level:ERROR service:payment-api latency>250`. Inspect an event to see its waterfall and JSON. The longest downstream span is highlighted.\n4. Try `status>=500 AND \"timeout\"` or `/timeout|retry/i`. Bookmark a useful query. Export the matching rows as JSON or CSV.\n\n**Keyboard.** Press `/` to search, `J` or `K` to move, `Enter` to inspect and `Esc` to close. Scrolling away from the newest events, sorting, inspecting or zooming pauses live traffic. Resuming returns to newest-first order.\n\n## Architecture\n\n```mermaid\nflowchart TD\n  A[\"Live simulation, file or paste\"] --> B[\"Normalize and validate\"]\n  subgraph Engine[\"Web Worker or cooperative fallback\"]\n    B --> C[\"Ring buffer\"]\n    C --> D[\"Service and severity indexes\"]\n    D --> E[\"Query and sort\"]\n    E --> F[\"Time buckets and rolling Z-scores\"]\n  end\n  E -->|Matching slot IDs| G[\"Virtualized table\"]\n  F --> H[\"Timeline and metrics\"]\n  H -->|Selected interval| E\n  G -->|Slot and event ID| I[\"Trace and payload inspector\"]\n  C -->|Event and spans| I\n```\n\nThe worker owns the full records. It sends compact display fields in pages of up to 2,048 rows and transfers an ordered `Int32Array` of matching slots for each query. The UI reads those slots synchronously while scrolling. A serial number distinguishes an event from the next event to reuse its slot.\n\nEach slot belongs to a severity list and a service list. Typed arrays hold previous and next slot numbers. The oldest member of each affected list can be removed in constant time. The planner chooses the shortest mandatory equality list, then evaluates the full predicate. Disjunctions and negations fall back to scanning when no safe prefilter exists.\n\n### Time and space costs\n\n- **Ingest** costs O(B) to decode and normalize B bytes. Appending a bounded record and updating its two indexes cost O(1) on average. Evicting one arrival costs O(1) on average.\n- **Filter** costs O(C × P) for C candidate rows and P fixed-cost predicates. In the worst case C equals the retained count N. Text and regex costs depend on the searched strings and pattern. Ordered timestamp results need no comparison sort. Other sorts and exact latency percentiles can cost O(M log M) for M matches.\n- **Scroll** costs O(V + 12) for V viewport rows plus overscan. Each row maps to its logical index modulo the pool size. Rows that remain visible keep their nodes. Moving by one row normally rewrites one entering row.\n- **Memory** scales with ring capacity, retained payload bytes, projected display fields and result arrays. Reloads temporarily hold the previous and incoming datasets so an invalid import can roll back.\n\n### Detection and metrics\n\nThe timeline uses up to 120 equal-width buckets. For each bucket with at least six events, the detector compares mean latency and error fraction with up to 20 preceding eligible buckets. It requires ten baseline observations, applies variance floors to limit false alarms and flags positive Z-scores of 3.5 or higher. A bucket can trigger both tests and counts once. Selecting a marker applies its exact half-open time interval.\n\nThroughput counts matching events per second over the selected interval, with a one-second minimum denominator. It estimates request volume only when each event represents a request. The error rate counts each ERROR, FATAL or HTTP 5xx event once. Nearest-rank percentiles exclude missing latencies. Buffer usage measures the percentage of occupied slots.\n\n## Import and query reference\n\nDrop a UTF-8 JSON object, JSON array, NDJSON file or CSV with a header row. **Import** also accepts pasted records. The parser carries nested JSON, escapes and quoted CSV fields between slices. A successful import replaces the dataset and defaults to all time. A failed import preserves the previous ring.\n\n```json\n{\n  \"timestamp\": \"2026-10-15T12:01:03.000Z\",\n  \"level\": \"ERROR\",\n  \"service\": \"payment-api\",\n  \"status\": 504,\n  \"latency\": 412,\n  \"message\": \"upstream timeout\",\n  \"traceId\": \"t-41\",\n  \"method\": \"POST\",\n  \"path\": \"/payments\",\n  \"spans\": [\n    {\n      \"id\": \"gateway\",\n      \"service\": \"api-gateway\",\n      \"offsetMs\": 0,\n      \"durationMs\": 412\n    },\n    {\n      \"id\": \"payment\",\n      \"parent\": \"gateway\",\n      \"service\": \"payment-api\",\n      \"offsetMs\": 8,\n      \"durationMs\": 398\n    }\n  ]\n}\n```\n\nTimestamps may be ISO strings or Unix seconds or milliseconds. Missing timestamps use import time. Status and latency may be absent. Provide a `traceId` with a `spans` array, or multiple events sharing that ID with `spanId` and `parentSpanId`. Imported traces show available spans only. Simulated traces expand from the event latency on demand.\n\nUse `:` or `=` for exact text, `message:` for a substring and `>`, `>=`, `<`, `<=` or `!=` for comparisons. Supported fields include `timestamp` in milliseconds, `status`, `latency`, `level`, `service`, `message`, `traceId`, `method` and `path`. Adjacent terms imply AND. Parentheses, OR and NOT work together. Regex mode searches the normalized fields and limits expensive patterns.\n\nJSON export preserves original imported objects. CSV exports normalized columns and prefixes formula-like text for spreadsheet safety. Copy as cURL uses the supplied HTTP URL when available. Relative paths use a reserved `.invalid` host. Review the destination and request body before running any command.\n\n### Operating limits\n\nChoose 50,000, 100,000 or 250,000 slots. Capacity limits apply by arrival order. Each imported record is limited to 262,144 characters, with at most 64 Mi characters of serialized imported data retained. The table previews 360 message characters. Queries use up to 4,096 message characters. Full imported content remains available in JSON.\n\nWorker restrictions trigger a cooperative fallback that yields between batches. Local storage keeps only the theme, capacity, visible columns and saved queries. If storage is unavailable, preferences last for the session. File access, clipboard and downloads may be restricted in embedded viewers. Use the standalone file for all controls.\n\n## Run the engine tests\n\nThe application needs only a browser. To run the optional regression suite, use Node.js 20 or newer from the repository root. No package installation is required.\n\n```sh\nnode --test tests/engine.test.mjs\n```\n\nThe tests extract the engine directly from `index.html`. They cover indexed and full-scan queries, fallback sorting, trace reconstruction, chunk boundaries, filtered export, failed imports, anomaly windows and ring eviction at 250,000 events.\n\n## Performance and verification\n\nOne synthetic snapshot contained 100,000 events. These medians come from ten V8 runs per query after one warm-up, measured with a millisecond clock. The timing includes parsing, matching and bucketing. Sorting, percentile calculation, worker messaging and rendering are measured separately or excluded.\n\n| Query | Candidates | Median scan time |\n| --- | ---: | ---: |\n| `level:ERROR service:payment-api latency>250` | 2,596 | 2 ms |\n| `status>=500 AND \"timeout\"` | 100,000 | 28 ms |\n| `/timeout/i` | 100,000 | 57.5 ms |\n\nEach generated dataset varies. These figures describe one run on one JavaScript runtime.\n\nA simulated 407 px table viewport mounted 24 rows for 100,000 matches. The footer shows the actual number of mounted rows for the current viewport.\n\n**Check the 60 FPS target on your machine.** Generate a paused 100k snapshot and open **Settings → Measure scroll performance**. Keep the tab visible. The five-second sweep reports average animation-frame cadence, the 95th percentile frame interval, intervals over 20 ms and peak mounted rows. Record browser, refresh rate, viewport and power mode with the result. The test measures callback cadence. GPU presentation and a sustained 60 FPS have not been independently verified.\n");
+</script>
+</body>
+</html>
