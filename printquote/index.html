@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintQuote · Interactive print estimate</title>
+<meta name="description" content="Price a sample flex banner job in PKR, review the numbers and preview a customer-ready A4 quote.">
+<style>
+:root{--bg:#f4f3ef;--ink:#1c2130;--line:#e4e4e2;--mut:#61646e;--orange:#cf3b14;--peach:#fff0e9;--hot:#fc572c}
+*{box-sizing:border-box}body,button,input,select{font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+body{margin:0;background:var(--bg);font-variant-numeric:tabular-nums}button,input,select{border:1px solid #d7d8da;border-radius:10px;background:#fff;padding:11px 13px;min-width:0}
+button,select,summary,a{cursor:pointer}a{color:var(--orange);text-underline-offset:4px}
+button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{background:#f4f5f8}button:disabled{cursor:default;opacity:.45}button.primary{background:var(--ink);border-color:var(--ink);color:white}button.primary:hover{background:#343a4a}button:focus-visible,a:focus-visible,input:focus,select:focus,summary:focus-visible{outline:3px solid #f49467;outline-offset:2px}input[aria-invalid=true]{border-color:#c42d16;background:#fff1f0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.055em;line-height:1.18}h2{font-size:22px;letter-spacing:-.04em}h3{font-size:17px;letter-spacing:-.02em}
+.wrap{width:min(1120px,92vw);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}nav,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:14px}nav{min-height:76px}.brand{font-size:22px;font-weight:740;letter-spacing:-1px;gap:10px}.logo{border-radius:11px;width:38px;height:38px;background:var(--hot);display:grid;place-items:center}.badge{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--orange);background:var(--peach);padding:5px 9px;border-radius:6px;font-weight:700}
+.intro{padding:36px 0 24px}.intro p{margin-top:9px;color:var(--mut);font-size:15px}.grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(330px,1fr);gap:22px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:21px;background:#fff;box-shadow:0 3px 7px #14203a04;padding:clamp(18px,2.35vw,30px)}
+#art{border-radius:13px;width:100%;background:#191f31;margin:18px 0;display:block}
+.fields{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}
+.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+label,small{font-size:13px;font-weight:550;color:var(--mut);display:block}input,select{width:100%;display:block;margin-top:6px;font-weight:500}select{font-size:15px}
+.mode{border:0;background:#f3f3f5;color:var(--mut);border-radius:8px;padding:3px;display:flex}.mode button{font-size:13px;padding:6px 13px;border-radius:6px;border:0;background:none;color:var(--mut)}
+.mode button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #1619221f;color:var(--ink)}
+.hr{border-top:1px solid var(--line);padding-top:18px;margin-top:19px}.amount{font-size:clamp(30px,3.2vw,42px);letter-spacing:-1.7px;line-height:1.28;font-weight:720;overflow-wrap:anywhere}
+.total{background:var(--peach);padding:17px 19px;border-radius:13px;color:#92290d;margin:19px 0}.total small{color:inherit}.lines,.lines>div{display:grid;gap:13px}.lines>div{grid-template-columns:1fr auto;gap:8px;font-size:15px}.lines span{color:var(--mut)}.lines b{font-weight:580}
+#summary{position:sticky;top:12px}.full{width:100%;margin-top:10px;padding:13px}#error{color:#a02c11;font-size:14px}
+summary{font-size:14px;font-weight:620}details .row{font-size:14px;margin-top:12px}details p,footer,p.small{font-size:13px;color:var(--mut)}details p{margin-top:9px}.faint{font-size:13px;color:var(--mut)}.row h3{margin-bottom:4px}
+.note{margin-top:18px;line-height:1.6}footer{padding:22px 0 40px}.ghost{border-color:transparent;background:none}.small a{font-weight:600}#area{color:var(--orange);font-weight:700}
+dialog{width:min(660px,94vw);padding:0;border:1px solid var(--line);border-radius:18px;background:white;color:var(--ink);max-height:92dvh;box-shadow:0 18px 80px #10121826}
+dialog::backdrop{background:#0b101dc7}body:has(dialog[open]){overflow:hidden}
+.tools{position:sticky;top:0;z-index:2;background:white;padding:14px 20px;border-bottom:1px solid var(--line)}
+#paper{padding:36px}#paper .lines{margin:24px 0}.papername{font-size:25px;font-weight:800;letter-spacing:-1px;color:var(--orange)}
+#film{width:min(1024px,94vw)}video{display:block;width:100%;background:#101726;aspect-ratio:16/9}
+#message{padding:24px}#text{white-space:pre-wrap;background:#ebf6f0;padding:18px;border-radius:13px;color:#194a36;user-select:all;margin-bottom:14px}
+#sample{font-size:12px;font-weight:700;letter-spacing:1.6px;color:var(--orange);margin-bottom:12px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}#summary{position:static}.intro{padding:22px 0}.panel{padding:21px}.brand{font-size:19px}.row{gap:10px}.wrap{width:min(94vw,640px)}nav{min-height:65px}.intro .ghost{padding:8px}#paper{padding:20px}}
+@media(max-width:530px){.badge{display:none}.two{grid-template-columns:1fr}.fields{gap:9px}.intro .row{align-items:start}input,select{padding:10px 8px}.panel{padding:16px}.logo{width:33px;height:33px}.lines>div{font-size:14px}label{font-size:12px}.tools{padding:12px}.tools button{padding:10px}.ghost{font-size:13px}nav button{padding:10px}.tools h3{font-size:15px}.mode button{padding:6px 10px}#art{margin-top:15px}#paper .row{flex-wrap:wrap}.amount{font-size:30px}}
+@page{size:A4;margin:16mm}
+@media print{body,html{background:white!important;overflow:visible!important;height:auto!important}body>*:not(#quote),dialog .tools,dialog::backdrop{display:none!important}#quote[open]{display:block;position:static;max-height:none;max-width:none;width:100%;border:0;box-shadow:none;margin:0;overflow:visible}#paper{padding:0}.papername{font-size:32px}}
+</style></head>
+<body><header><nav class="wrap"><div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h14M6 13h14M8 20h14"/></svg></span>PrintQuote <span class="badge">Sample shop</span></div>
+<button id="play"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1L13 8L1 15Z" fill="currentColor"/></svg> Watch 30s demo</button></nav></header>
+<main class="wrap">
+<div class="intro"><div id="sample">FORMA PRESS &nbsp; / &nbsp; INTERACTIVE DEMO</div><div class="row"><h1>Quote a banner job</h1><button class="ghost" id="reset">↺ Reset</button></div><p>Try five event banners. Change any figure to see how it affects the customer’s price.</p></div>
+<div class="grid"><section class="panel"><div class="row"><h2>Flex banner</h2><div class="mode" role="group" aria-label="Size units"><button data-unit="ft" aria-pressed="true">ft</button><button data-unit="in" aria-pressed="false">in</button><button data-unit="cm" aria-pressed="false">cm</button></div></div>
+<svg id="art" viewBox="0 0 640 161" aria-label="Illustrative event banner for Northline Events" role="img">
+<defs><pattern id="st" width="4" height="5" patternUnits="userSpaceOnUse"><rect width="4" height="1.2" fill="#fff1da"/></pattern></defs>
+<rect width="640" height="161" fill="#1a2032"/><circle cx="494" cy="80" r="123" fill="#ff6331"/><circle cx="544" cy="80" r="98" fill="#ffce91"/><circle cx="562" cy="80" r="69" fill="#1a2032"/><circle cx="562" cy="80" r="52" fill="url(#st)"/>
+<g fill="#fff4e4" font-family="Arial,sans-serif"><text x="29" y="39" font-size="14" font-weight="700" letter-spacing="3">NORTHLINE EVENTS</text><text x="27" y="98" font-size="59" font-weight="700" letter-spacing="-3.5">Open studio</text><text x="30" y="133" font-size="15" letter-spacing="1.7">DESIGN + PRINT FESTIVAL</text></g></svg>
+<div class="fields"><label>Width (<span class="unit">ft</span>)<input type="number" id="width" min="0.01" max="10000" step="any" value="8"></label><label>Height (<span class="unit">ft</span>)<input type="number" id="height" min="0.01" max="10000" step="any" value="4"></label><label>Quantity<input type="number" id="qty" min="1" max="999" step="1" value="5"></label></div>
+<div class="fields two"><label>Material<select id="stock"><option value="70">Star flex · 380 gsm</option><option value="45">Economy flex · 280 gsm</option><option value="105">Backlit flex · 510 gsm</option></select></label>
+<label>Rate (PKR / sq ft)<input type="number" min="0.01" max="100000" step="any" id="rate" value="70"></label></div>
+<div class="fields two"><label>Finishing<select id="finish"><option value="0">Standard trim · included</option><option value="8">Hemmed edges · +8 / sq ft</option><option value="12">Pole pockets · +12 / sq ft</option></select></label><label>Eyelets per banner<select id="eyes"><option value="0">None</option><option value="80">One set · +80 PKR</option></select></label></div>
+<div class="row hr"><h3>Adjustments</h3><button class="ghost" id="example">Try 5% off + tax</button></div>
+<div class="fields" style="margin:14px 0 0"><label>Discount (%)<input type="number" id="discount" value="0" min="0" max="100" step="any"></label>
+<label>Delivery (PKR)<input type="number" id="delivery" value="0" min="0" max="10000000" step="any"></label><label>Tax (%)<input type="number" id="tax" value="0" min="0" max="100" step="any"></label></div>
+</section>
+<aside class="panel" id="summary"><div class="row"><h2>Quote summary</h2><span class="badge">PKR</span></div>
+<div class="row hr" style="border:0;margin-top:0"><div><h3>Northline Events</h3><div id="dims" class="faint"></div></div><div id="area"></div></div>
+<div class="hr lines" id="lines"></div><div class="total" aria-live="polite"><small>Total in PKR</small><div class="amount" id="total"></div></div>
+<p id="error" role="alert"></p><button class="full primary" id="preview">Preview A4 quote →</button><button class="full" id="share">Review WhatsApp text</button>
+<details class="hr"><summary>Private cost &amp; profit</summary><div id="costs"></div><p>Illustrative costs for the shop only. Delivery is treated as a pass-through cost. Customer documents omit this section.</p></details>
+<p class="note small">Sample pricing only. This demo uses one item and resets when you reload. No customer data is collected by the demo.</p></aside></div>
+<footer>Full edition · Editable branding and rates, up to six items per estimate, offline records and JSON backup. Demo data is fictional.</footer></main>
+<dialog id="quote" aria-label="A4 quote preview"><div class="tools row"><button data-close>Close</button><button class="primary" id="print">Print / Save PDF</button></div><article id="paper"></article></dialog>
+<dialog id="msg" aria-label="WhatsApp message"><div class="tools row"><h3>WhatsApp preview</h3><button data-close>Close</button></div><div id="message"><p id="text"></p><p class="small">Review before sending online. Attach the PDF separately. This demo never sends a message.</p><button id="copy" class="primary full">Copy message</button></div></dialog>
+<dialog id="film" aria-label="PrintQuote video demonstration"><div class="tools row"><h3>PrintQuote · 30 seconds</h3><a href="PrintQuote.mp4" download>Save MP4</a><button data-close>Close</button></div><video id="vid" controls playsinline preload="none" src="PrintQuote.mp4" aria-label="PrintQuote walkthrough with on-screen captions"></video></dialog>
+<noscript>JavaScript is required to calculate the sample estimate.</noscript><script>'use strict';
+function estimate({w,h,qty,rate,stock,finish,eyes,discount,delivery,tax}){
+ const area=w*h*qty, penny=x=>Math.round((x+Number.EPSILON)*100)/100;
+ if(![w,h,qty,rate].every(v=>v>0&&Number.isFinite(v))||!Number.isInteger(qty)||qty>999||area>1000000||[discount,tax].some(v=>v<0||v>100)||delivery<0)return null;
+ const material=penny(area*rate),finishing=penny(area*finish),addOn=eyes*qty,print=penny(material+finishing+addOn);
+ const saving=penny(print*discount/100),net=penny(print-saving+penny(delivery)),levy=penny(net*tax/100),total=penny(net+levy);
+ const cost=penny(area*({70:42,45:30,105:65}[stock]+({0:0,8:4,12:7}[finish]))+(eyes?40*qty:0)),profit=penny(print-saving-cost);
+ return {area,material,finishing,addOn,print,saving,net,levy,total,cost,profit};
+}
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)),inputs=all('input,select'),factor={ft:1,in:12,cm:30.48},fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+let unit='ft',w=8,h=4;
+function setDims(){
+ $('width').value=Number((w*factor[unit]).toFixed(6));$('height').value=Number((h*factor[unit]).toFixed(6));
+ all('.unit').forEach(s=>s.textContent=unit);all('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unit===unit));
+}
+function refresh(){
+ let good=true;for(let e of inputs){let ok=e.value!==''&&e.checkValidity();e.setAttribute('aria-invalid',!ok);if(!ok)good=false}
+ const params=Object.fromEntries(inputs.map(e=>[e.id,Number(e.value)]));
+ let v=good?estimate({...params,w,h}):null;
+ $('preview').disabled=$('share').disabled=!v;$('error').textContent=v?'':good?'Use an area of up to 1,000,000 sq ft.':'Check the highlighted figures. Sizes and rates must be positive, quantity must be whole and percentages must be 0–100.';
+ if(!v){for(let id of ['dims','lines','area','costs','text','paper'])$(id).textContent='';$('total').textContent='—';return}
+ const {qty,discount,delivery,tax,rate}=params;
+ let dims=qty+' × '+fmt(w*factor[unit])+' × '+fmt(h*factor[unit])+' '+unit;
+ let rows=[['Material · '+fmt(rate)+' / sq ft',v.material],['Finishing',v.finishing],['Eyelets',v.addOn],['Discount ('+fmt(discount)+'%)',-v.saving],['Delivery',delivery],['Tax ('+fmt(tax)+'%)',v.levy]].filter(([k,n],i)=>!i||n!==0).map(([k,n])=>'<div><span>'+k+'</span><b>'+fmt(n)+'</b></div>').join('');
+ $('dims').textContent=dims;$('area').textContent=fmt(v.area)+' sq ft';$('lines').innerHTML=rows;$('total').textContent=fmt(v.total);
+ $('costs').innerHTML='<div class="row">Production cost <b>PKR '+fmt(v.cost)+'</b></div><div class="row">Print profit <b>PKR '+fmt(v.profit)+'</b></div>';
+ let stock=$('stock').selectedOptions[0].textContent,finish=$('finish').selectedOptions[0].textContent.split(' ·')[0];
+ $('paper').innerHTML='<div class="row"><div class="papername">FORMA PRESS</div><b>QUOTE / DEMO–01</b></div><div class="hr"><small>Prepared for</small><h2>Northline Events</h2></div><div class="hr"><h3>Flex banner · '+dims+'</h3><p>'+stock+' · '+finish+' · '+fmt(v.area)+' sq ft</p></div><div class="lines">'+rows+'</div><div class="hr row"><b>Total</b><strong class="amount">PKR '+fmt(v.total)+'</strong></div><p class="small hr">Illustrative quotation only. This sample uses fictional customer details and does not place an order.</p>';
+ $('text').textContent='Hello Northline Events,\n\nHere’s your sample estimate for '+qty+' flex banner'+(qty===1?'':'s')+' ('+fmt(w*factor[unit])+' × '+fmt(h*factor[unit])+' '+unit+' each).\n'+stock+' · '+finish+(params.eyes?' · Eyelets':'')+'\n\nTotal PKR '+fmt(v.total)+'\nForma Press · Demo quote';
+}
+for(let e of inputs){e.addEventListener(e.tagName==='SELECT'?'change':'input',()=>{if(e.id==='stock')$('rate').value=e.value;if(e.id==='width')w=Number(e.value)/factor[unit];if(e.id==='height')h=Number(e.value)/factor[unit];refresh()})}
+all('[data-unit]').forEach(b=>b.onclick=()=>{unit=b.dataset.unit;setDims();refresh()});
+$('reset').onclick=()=>{for(let e of inputs){if(e.tagName==='SELECT')e.selectedIndex=0;else e.value=e.defaultValue}unit='ft';w=8;h=4;setDims();refresh()};
+$('example').onclick=()=>{$('discount').value=5;$('delivery').value=100;$('tax').value=10;refresh()};
+$('share').onclick=()=>{$('copy').textContent='Copy message';$('msg').showModal()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').textContent);$('copy').textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents($('text'));let s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Text selected · copy manually'}};
+$('preview').onclick=()=>$('quote').showModal();$('print').onclick=()=>window.print();
+$('play').onclick=()=>{$('film').showModal();$('vid').play().catch(()=>{})};$('film').onclose=()=>$('vid').pause();
+all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+setDims();refresh();</script></body></html>
