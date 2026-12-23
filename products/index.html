@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrintQuote and PulseStream Lab · Astra Software</title>
+<meta name="description" content="Try a sample print estimate or investigate a slow request. Compare PrintQuote and PulseStream Lab, two offline browser tools with editable source code.">
+<meta name="theme-color" content="#f8f7f3">
+<style>
+:root{--paper:#f8f7f3;--card:#fff;--ink:#1c2026;--muted:#565d63;--rule:#ddded9;--accent:#c63911;--soft:#ffede4;--tint:#eeebe3;--btn:#1c2026;--onbtn:white;--line:#d3d3ce;--mono:ui-monospace,Consolas,monospace;--font:Inter,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body.lab{color-scheme:dark;--paper:#0d111b;--card:#171c2a;--ink:#f6f6ff;--muted:#bdc5d7;--rule:#2e3546;--line:#394259;--accent:#baabff;--soft:#2c2651;--tint:#1a1c31;--btn:#c0afff;--onbtn:#161127}
+a,button,summary{cursor:pointer;touch-action:manipulation}a{color:inherit;text-underline-offset:.24em}button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0}a,button{transition:color .16s,background .16s,transform .16s}button:hover,a:hover{color:var(--accent)}button:active,.btn:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}svg{display:block;max-width:100%}.wrap{width:min(1170px,91vw);margin-inline:auto}.flex{display:flex;align-items:center;gap:12px}.apart{justify-content:space-between}.logo{display:flex;gap:9px;align-items:center;font-weight:810;font-size:25px;letter-spacing:-1.1px}.logo svg{width:32px;height:34px}
+header{border-bottom:1px solid var(--rule)}header .wrap{min-height:83px}.logo small{font-size:15px;font-weight:500;color:var(--muted);border-left:1px solid var(--line);line-height:1.2;padding-left:12px;margin-left:4px;letter-spacing:-.25px}
+nav{gap:6px!important;background:var(--tint);border-radius:30px;padding:5px}nav a,.asktop{font-size:14px;font-weight:650;border-radius:32px;text-decoration:none;padding:10px 19px;line-height:1.38;display:flex;align-items:center;gap:9px;color:var(--muted)}
+nav a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 6px #17182014}.led{width:9px;height:9px;border-radius:50%;background:#fa582b}.labdot{background:#9581f7}.asktop{padding:12px 0;color:var(--ink)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;min-height:625px;padding:clamp(52px,6vw,91px) 0}
+.hero>*{min-width:0}.eyebrow{display:flex;align-items:center;gap:9px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;font:700 12px/1.5 var(--mono)}
+.eyebrow svg{width:25px;height:25px}.eyebrow span{font-size:13px}.hero h1{font-size:clamp(46px,5.1vw,76px);line-height:1.04;letter-spacing:-.059em;font-weight:740;margin:22px 0 20px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}.lead{max-width:490px;font-size:clamp(17px,1.36vw,20px);color:var(--muted);line-height:1.58}
+.actions{flex-wrap:wrap;margin:30px 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:13px;padding:15px 21px;border-radius:12px;background:var(--btn);color:var(--onbtn);font-size:15px;font-weight:650;text-decoration:none;line-height:1.45;border:1px solid transparent}
+.btn:hover{background:var(--accent);color:var(--onbtn);transform:translateY(-2px)}.outline{background:transparent;color:var(--ink);border-color:var(--line)}
+.outline:hover{background:var(--card);color:var(--accent);border-color:var(--accent)}.terms{font-size:14px;color:var(--muted)}.terms strong{color:var(--ink)}
+.stage{position:relative;border-radius:25px;padding:34px;background:radial-gradient(ellipse at 10% 10%,#ffd9b8 0,transparent 55%),linear-gradient(135deg,#f3c6ac,#fa9d65 59%,#e57645);isolation:isolate;overflow:hidden;box-shadow:inset 0 0 0 1px #3112020a}
+.stage:before{position:absolute;inset:-50%;z-index:-1;content:'';transform:rotate(-22deg);background:repeating-linear-gradient(100deg,#fff3 0,transparent 2px,transparent 45px)}
+.sheet{border-radius:16px;background:var(--card);padding:21px;box-shadow:0 28px 48px -17px #4523114d,0 6px 14px -4px #4a201428}.mini{font:600 11px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.sheethead{margin-bottom:16px;gap:5px}.sheethead b{letter-spacing:-.6px}.printart{border-radius:9px;width:100%;background:#162626}
+.job{padding:20px 0 14px;gap:5px}.job b{font-size:17px;letter-spacing:-.4px}.job small,.breakdown{color:var(--muted);font-size:13px;display:block}
+.step{border:1px solid var(--line);border-radius:11px;gap:1px;font-size:17px;font-weight:650;flex:none}.step button{width:38px;min-height:40px;font-size:21px;border-radius:10px}.step button:hover{background:var(--tint)}.step output{text-align:center;min-width:26px}.step button:disabled{opacity:.32;cursor:default}
+.extra{font-size:14px;display:flex;align-items:center;gap:10px;cursor:pointer;padding:0 0 16px;border-bottom:1px dashed var(--line)}.extra input{appearance:auto;width:19px;height:19px;accent-color:var(--accent);margin:0}.extra span{font-size:13px;color:var(--muted);margin-left:auto}.total{padding-top:16px;gap:5px;flex-wrap:wrap}.total strong{font-size:clamp(23px,2vw,30px);letter-spacing:-1px}.total b{font-size:14px}.caption{text-align:center;font-size:13px;color:var(--muted);margin-top:13px}
+.lab .stage{background:radial-gradient(ellipse at 65% 0,#6259bf 0,transparent 58%),linear-gradient(130deg,#211e3d,#322875 75%,#192448)}.lab .stage:before{background:repeating-linear-gradient(100deg,#e2beff24 0,transparent 2px,transparent 45px)}.lab .sheet{box-shadow:0 32px 55px -18px #060816ad;border:1px solid #ffffff17}.lab .sheethead{margin-bottom:23px}.choice{display:flex;gap:8px;margin-bottom:18px}.choice button{flex:1;padding:10px;font-weight:650;border:1px solid var(--line);font-size:14px;border-radius:8px}.choice [aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--ink)}
+.graph{padding:12px 0 17px;display:grid;gap:16px}.barhead{font:13px/1.5 var(--mono);margin-bottom:7px}.track{height:13px;border-radius:4px;background:#2b3446;overflow:hidden}.track i{display:block;height:100%;border-radius:4px;background:#a996fb;transition:width .42s,margin-left .42s}.track .focus{background:#ff8677}.success .track .focus{background:#65e0bf}.insight{font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:15px;min-height:82px}.insight strong{color:#ff9c91;display:block;margin-bottom:4px;font-size:15px}.success .insight strong{color:#65e0bf}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:3.6%;padding:42px 0;border-top:1px solid var(--rule)}
+.features i{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:var(--soft);color:var(--accent);margin-bottom:16px}.features svg{width:23px;height:23px}h3{font-size:21px;letter-spacing:-.6px;line-height:1.3;margin-bottom:8px}.features p,details p,.buy p,footer{font-size:15px;color:var(--muted);line-height:1.65}
+.more{border-top:1px solid var(--rule);padding:55px 0 68px;display:grid;grid-template-columns:.88fr 1.12fr;gap:7%;align-items:start}
+.buy{padding:31px;background:var(--card);border-radius:19px;border:1px solid var(--rule)}.buy h2{font-size:clamp(33px,3vw,44px);letter-spacing:-1.5px;margin:12px 0}.buy h2 span{font-size:16px;font-weight:500;letter-spacing:0;color:var(--muted)}.buy .btn{margin-top:22px;width:100%}
+.faq h2{font-size:30px;letter-spacing:-1.25px;margin-bottom:14px}summary{display:flex;gap:18px;justify-content:space-between;align-items:center;font-weight:620;padding:17px 0;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'+';color:var(--accent);font-size:23px;line-height:1}details[open] summary:after{content:'−'}details{border-bottom:1px solid var(--rule)}details p{padding-bottom:19px}
+footer{border-top:1px solid var(--line);padding:25px 0 34px}.foot{flex-wrap:wrap}footer a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+dialog{width:min(485px,93vw);background:var(--card);color:var(--ink);border-radius:22px;padding:30px;border:1px solid var(--rule);box-shadow:0 15px 90px #06061233}
+dialog::backdrop{background:#11131c88;backdrop-filter:blur(4px)}dialog h2{font-size:29px;letter-spacing:-1px;margin:17px 0 10px}dialog p{font-size:15px;color:var(--muted);margin:9px 0 15px}.close{font-size:22px;line-height:1;width:35px;height:35px;background:var(--tint);border-radius:50%}.mail{border-radius:11px;background:var(--paper);padding:13px;flex-wrap:wrap;gap:6px;font-size:14px;overflow-wrap:anywhere}.mail button{font-weight:600;color:var(--accent)}dialog .btn{width:100%;margin-top:16px}#notice{display:block;margin-top:10px;color:var(--muted);font-size:14px}
+@media(max-width:960px){.hero{gap:4%;grid-template-columns:1fr 1fr}.stage{padding:20px}.sheet{padding:17px}.logo small{display:none}.hero h1{font-size:clamp(39px,5.1vw,50px)}.btn{font-size:14px;padding:13px 14px}.more{gap:4%}.job b{font-size:15px}.step button{width:33px}.wrap{width:93vw}.hero .actions{gap:9px}}
+@media(max-width:770px){.wrap{width:min(90vw,560px)}header .wrap{flex-wrap:wrap;padding:15px 0;gap:14px}.logo small{display:block}.asktop{padding:7px 0}nav{order:3;width:100%}nav a{flex:1;justify-content:center;white-space:nowrap;padding:10px 7px;font-size:13px}.hero{grid-template-columns:1fr;gap:30px;min-height:auto;padding:40px 0}.hero h1{font-size:clamp(41px,9vw,61px);margin:15px 0}.lead{font-size:17px}.actions{margin:22px 0 15px}.features,.more{grid-template-columns:1fr;gap:28px;padding:32px 0}.features article{position:relative;padding-left:57px}.features i{position:absolute;left:0;top:2px}.faq h2{font-size:26px}.foot{font-size:13px}.hero .btn{flex:1;white-space:nowrap}.stage{padding:21px}.buy{padding:24px}.breakdown{font-size:12px}}
+@media(max-width:410px){.stage{padding:12px}.sheet{padding:14px}.logo small{display:none}.extra span{font-size:12px}.job{flex-wrap:wrap;gap:8px}.actions .btn{font-size:13px;padding:13px 10px;gap:6px}.mini{font-size:10px}.choice button{padding:9px 6px}.hero h1{font-size:38px}.sheethead b{font-size:14px}.terms{font-size:13px}nav a{font-size:12px;gap:6px}.barhead{font-size:12px}.mail{font-size:13px}.asktop{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body>
+<header><div class="wrap flex apart">
+<div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M0 31 15 4h6L8 31ZM12 31l11-20 13 20h-9l-4-7-4 7z"/></svg>Astra<small>Software</small></div>
+<nav class="flex" aria-label="Products"><a id="goPQ" href="#printquote" aria-current="page"><span class="led"></span>PrintQuote</a><a id="goPS" href="#lab"><span class="led labdot"></span>PulseStream Lab</a></nav>
+<a class="asktop ask" href="mailto:shahzaibkhann065@gmail.com">Ask a question <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="wrap">
+<section data-product="printquote" aria-label="PrintQuote">
+<div class="hero"><div>
+<div class="eyebrow"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor" transform="skewX(-12)"><path d="M6 8h5v17H6zM14 5h5v17h-5zM22 2h5v17h-5z"/></g></svg>PrintQuote · Print shops</div>
+<h1>Turn banner sizes into <em>branded quotes.</em></h1>
+<p class="lead">Use your own rates for material and finishing. When a customer changes the quantity, update the price and prepare an A4 PDF with your shop’s branding.</p>
+<div class="actions flex"><a id="shopLink" class="btn" href="../printquote/">Try the sample shop <span aria-hidden="true">→</span></a><a class="btn outline ask" href="mailto:shahzaibkhann065@gmail.com?subject=PrintQuote%20walkthrough">Ask for a demo</a></div>
+<p class="terms"><strong>PKR 25,000 once</strong> · Editable source code · No subscription</p></div>
+<div><div class="stage"><div class="sheet">
+<div class="flex apart sheethead"><b>Forma Press</b><span class="mini">Sample estimate</span></div>
+<svg class="printart" role="img" aria-label="Sample Open Studio festival banner" viewBox="0 0 600 244">
+<defs><linearGradient id="paper" x2=".25" y2="1"><stop stop-color="#ffe6c1"/><stop offset="1" stop-color="#ffca8b"/></linearGradient>
+<path id="ray" d="M-9-44 -22-185h44L9-44z"/></defs>
+<rect width="600" height="244" fill="url(#paper)"/>
+<circle cx="473" cy="117" r="154" fill="#16242a"/>
+<g transform="translate(477 124) rotate(8)" fill="#ff5421">
+<use href="#ray" transform="rotate(0)"/><use href="#ray" transform="rotate(20)"/><use href="#ray" transform="rotate(40)"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(80)"/><use href="#ray" transform="rotate(100)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(140)"/><use href="#ray" transform="rotate(160)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(200)"/><use href="#ray" transform="rotate(220)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(260)"/><use href="#ray" transform="rotate(280)"/><use href="#ray" transform="rotate(300)"/><use href="#ray" transform="rotate(320)"/><use href="#ray" transform="rotate(340)"/>
+<circle r="50"/><circle r="27" fill="#16242a"/></g>
+<g font-family="Arial,sans-serif" fill="#16242a" font-weight="900" letter-spacing="-4"><text x="27" y="98" font-size="92">OPEN</text><text x="29" y="171" font-size="75">STUDIO</text></g>
+<path d="M33 192h253" stroke="#16242a" stroke-width="2"/><text x="33" y="219" font-size="14" letter-spacing="3" font-family="monospace" font-weight="bold" fill="#16242a">ART + DESIGN FESTIVAL</text>
+</svg>
+<div class="job flex apart"><div><b>8 × 4 ft flex banner</b><small>PKR 70 per sq ft</small></div>
+<div class="step flex" role="group" aria-label="Banner quantity"><button id="minus" aria-label="One fewer banner">−</button><output id="quantity" aria-label="Quantity">5</output><button id="plus" aria-label="One more banner">+</button></div></div>
+<label class="extra"><input id="eyes" type="checkbox">Add eyelets <span>+ PKR 80 each</span></label>
+<div aria-live="polite" aria-atomic="true"><div class="total flex apart"><b>Sample total</b><strong id="total">PKR 11,200</strong></div>
+<p class="breakdown" id="breakdown">160 sq ft · Before delivery and tax</p></div>
+</div></div><p class="caption">Change the quantity or add eyelets to see the price update.</p></div>
+</div>
+<div class="features">
+<article><i data-icon="layers"></i><h3>Price mixed orders</h3><p>Quote up to six items in feet, inches or centimetres. Set bulk material savings, discounts, delivery and tax.</p></article>
+<article><i data-icon="lock"></i><h3>Keep margins private</h3><p>Check costs and gross profit in the shop view. The customer’s PDF shows the quotation without your internal figures.</p></article>
+<article><i data-icon="sheet"></i><h3>Send a clear estimate</h3><p>Save a branded A4 PDF or prepare WhatsApp text for review. Send the message online and attach the PDF separately.</p></article>
+</div>
+<div class="more">
+<aside class="buy"><div class="eyebrow">PrintQuote · Full edition</div><h2>PKR 25,000 <span>one time</span></h2>
+<p>Complete editable source code and a non-exclusive licence for one business. No subscription. Ongoing maintenance is excluded.</p>
+<a class="btn ask" href="mailto:shahzaibkhann065@gmail.com?subject=PrintQuote%20enquiry">Discuss a sample order <span aria-hidden="true">↗</span></a>
+</aside>
+<div class="faq"><h2>Before you buy</h2>
+<details open><summary>How is this different from the demo?</summary><p>The public example uses one sample item and resets on reload. The full edition lets you set your branding and rates, build multi-item quotes and keep records in your browser.</p></details>
+<details><summary>Does it run without internet?</summary><p>Yes. Open the standalone HTML file in a modern browser to prepare estimates offline. WhatsApp sending needs an internet connection.</p></details>
+<details><summary>Can staff share a quote history?</summary><p>Records stay in the browser where they were created. You can back them up and restore them using JSON. Cloud sync and a multi-user server are excluded.</p></details>
+<details><summary>Can I try different materials and sizes?</summary><p>Yes. <a href="../printquote/">Open the sample shop</a> to change dimensions, material, finishing, delivery and tax. The example uses illustrative rates.</p></details>
+</div></div></section>
+<section data-product="lab" hidden aria-label="PulseStream Lab">
+<div class="hero"><div>
+<div class="eyebrow"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M1 14h5l4-10 6 20 4-14 3 4h4" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="2.8"/></svg>PulseStream Lab · Technical training</div>
+<h1>Can your class <em>trace a timeout?</em></h1>
+<p class="lead">Give learners 15 minutes and 6,000 simulated events. They’ll filter logs, compare failed checkouts with slow requests and explain which service to investigate next.</p>
+<div class="actions flex"><a class="btn" href="../">Try the explorer <span aria-hidden="true">→</span></a><a class="btn outline ask" href="mailto:shahzaibkhann065@gmail.com?subject=PulseStream%20Lab%20walkthrough">Ask for a lab demo</a></div>
+<p class="terms"><strong>PKR 25,000 once</strong> · Editable source code · No subscription</p></div>
+<div><div class="stage"><div class="sheet" id="trace">
+<div class="flex apart sheethead"><b>Trace waterfall</b><span class="mini">Practice example</span></div>
+<div class="choice" role="group" aria-label="Select a sample request"><button id="failed" aria-pressed="true">Failed checkout</button><button id="slow" aria-pressed="false">Slow page</button></div>
+<div id="traceBody" aria-live="polite" aria-atomic="true">
+<div class="graph">
+<div><div class="barhead apart flex"><span id="name0">checkout</span><b id="ms0">1000 ms</b></div><div class="track"><i class="" id="bar0" style="margin-left:0%;width:100%"></i></div></div><div><div class="barhead apart flex"><span id="name1">cart lookup</span><b id="ms1">70 ms</b></div><div class="track"><i class="" id="bar1" style="margin-left:1%;width:7%"></i></div></div><div><div class="barhead apart flex"><span id="name2">gateway call</span><b id="ms2">860 ms</b></div><div class="track"><i class="focus" id="bar2" style="margin-left:10%;width:86%"></i></div></div>
+</div><div class="insight"><strong id="code">HTTP 504 · Gateway timeout</strong><span id="finding">The gateway call occupied 860 ms of the one-second request. What evidence would you check next?</span></div>
+</div></div></div><p class="caption">Switch requests to compare two illustrative traces.</p></div>
+</div>
+<div class="features">
+<article><i data-icon="layers"></i><h3>Start with the same case</h3><p>Everyone works from the same simulated traffic in a browser. The exercise runs offline without a cloud account or server.</p></article>
+<article><i data-icon="pulse"></i><h3>Investigate the evidence</h3><p>Learners isolate unusual time windows and trace a request across services. A long span gives them a lead to investigate.</p></article>
+<article><i data-icon="sheet"></i><h3>Review each conclusion</h3><p>Five automatically checked questions give immediate feedback. A downloadable report includes the learner’s notes for instructor review.</p></article>
+</div>
+<div class="more">
+<aside class="buy"><div class="eyebrow">PulseStream Lab · Training edition</div><h2>PKR 25,000 <span>one time</span></h2><p>Complete editable source code and a perpetual, non-exclusive training licence. No subscription or server required.</p><a class="btn ask" href="mailto:shahzaibkhann065@gmail.com?subject=PulseStream%20Lab%20enquiry">Discuss your course <span aria-hidden="true">↗</span></a></aside>
+<div class="faq"><h2>Before you buy</h2>
+<details open><summary>What does the training edition add?</summary><p>The <a href="../">public explorer</a> lets you explore and filter events. The training edition adds the guided checkout investigation, five checked questions and a downloadable learner report.</p></details>
+<details><summary>Who is the lab for?</summary><p>Instructors can use it in QA, web development, DevOps or observability courses to practise diagnosing a failed request and a separate performance issue.</p></details>
+<details><summary>How do learners submit their work?</summary><p>Learners save a report from the lab and share it with their instructor through the course’s usual submission channel.</p></details>
+<details><summary>Do we need production logs?</summary><p>No. The guided case uses simulated traffic. The two traces above are short, illustrative examples, separate from the assessed case.</p></details>
+</div></div></section>
+</main>
+<footer><div class="wrap flex apart foot"><span>Muhammad Shahzaib Khan · Astra Software</span><a class="ask" href="mailto:shahzaibkhann065@gmail.com">shahzaibkhann065@gmail.com</a></div></footer>
+<dialog id="contact" aria-labelledby="question">
+<div class="flex apart"><span class="eyebrow" id="product">PrintQuote</span><button class="close" id="close" aria-label="Close enquiry">×</button></div>
+<h2 id="question">Ask about PrintQuote</h2>
+<p id="help">Tell me what you print and which part of quoting you would like to see.</p>
+<p>Already received a proposal? Reply to that email to keep the conversation together.</p>
+<div class="mail flex apart"><span id="address">shahzaibkhann065@gmail.com</span><button id="copy">Copy address</button></div>
+<a class="btn" id="email" href="mailto:shahzaibkhann065@gmail.com">Open email app <span aria-hidden="true">↗</span></a>
+<span id="notice" role="status">Review the draft in your email app before sending.</span>
+</dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const icons={
+  layers:'M2 8 12 3l10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+  sheet:'M6 3h9l4 4v14H6z M14 3v5h5 M10 12h5 M10 16h4',
+  pulse:'M1 12h5l3-9 5 18 4-13 2 4h3'
+};
+document.querySelectorAll('[data-icon]').forEach(node=>{
+  node.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[node.dataset.icon]+'" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+});
+let count=5;
+function change(delta){
+  count=Math.max(1,Math.min(99,count+delta));
+  let area=32*count,cost=area*70+(el('eyes').checked?80*count:0);
+  el('shopLink').href='../printquote/#sample-'+count+'-'+(el('eyes').checked?1:0);
+  el('minus').disabled=count===1;
+  el('plus').disabled=count===99;
+  el('quantity').textContent=count;
+  el('total').textContent='PKR '+cost.toLocaleString('en-US');
+  el('breakdown').textContent=area.toLocaleString('en-US')+' sq ft · Before delivery and tax';
+}
+el('minus').onclick=()=>change(-1);
+el('plus').onclick=()=>change(1);
+el('eyes').onchange=()=>change(0);
+change(0);
+function showRequest(ok){
+  const rows=ok?[['product page',0,800],['session check',10,40],['image fetch',70,695]]:[['checkout',0,1000],['cart lookup',10,70],['gateway call',100,860]];
+  el('trace').classList.toggle('success',ok);
+  el('failed').setAttribute('aria-pressed',String(!ok));
+  el('slow').setAttribute('aria-pressed',String(ok));
+  rows.forEach(([name,start,ms],i)=>{
+    el('name'+i).textContent=name;
+    el('ms'+i).textContent=ms+' ms';
+    el('bar'+i).style.marginLeft=start/rows[0][2]*100+'%';
+    el('bar'+i).style.width=ms/rows[0][2]*100+'%';
+  });
+  el('code').textContent=ok?'HTTP 200 · Successful response':'HTTP 504 · Gateway timeout';
+  el('finding').textContent=ok?'The page returned successfully in 800 ms. Fetching the image took 695 ms. Would an error-only filter catch it?':'The gateway call occupied 860 ms of the one-second request. What evidence would you check next?';
+}
+el('slow').onclick=()=>showRequest(true);
+el('failed').onclick=()=>showRequest(false);
+const contact=el('contact'),address=el('address').textContent;
+function choose(){
+  const lab=location.hash==='#lab',product=lab?'PulseStream Lab':'PrintQuote';
+  if(contact.open)contact.close();
+  document.body.classList.toggle('lab',lab);
+  document.querySelectorAll('[data-product]').forEach(s=>s.hidden=s.dataset.product!==(lab?'lab':'printquote'));
+  document.title=product+' · Astra Software';
+  el(lab?'goPQ':'goPS').removeAttribute('aria-current');
+  el(lab?'goPS':'goPQ').setAttribute('aria-current','page');
+  el('product').textContent=product;
+  el('question').textContent='Ask about '+product;
+  el('help').textContent=lab?'Tell me which course you teach and what you want your learners to practise.':'Tell me what you print and which part of quoting you would like to see.';
+  const body=lab?'Hello Shahzaib, I’d like to see how PulseStream Lab would fit our course.':'Hello Shahzaib, I’d like to see how PrintQuote would handle a typical order in our shop.';
+  const url='mailto:'+address+'?subject='+encodeURIComponent(product+' enquiry')+'&body='+encodeURIComponent(body);
+  el('email').href=url;
+  document.querySelectorAll('.ask').forEach(a=>a.href=url);
+}
+document.querySelectorAll('.ask').forEach(a=>a.addEventListener('click',ev=>{
+  if(!contact.showModal||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+  ev.preventDefault();
+  el('notice').textContent='Review the draft in your email app before sending.';
+  contact.showModal();
+}));
+el('close').onclick=()=>contact.close();
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(address);el('notice').textContent='Email address copied.'}
+  catch{let range=document.createRange();range.selectNodeContents(el('address'));let selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);el('notice').textContent='Address selected. Use Copy on your device.'}
+};
+window.addEventListener('hashchange',choose);
+choose();
+</script>
+</body></html>
