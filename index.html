@@ -127,6 +127,7 @@ body{margin:0}
   & footer.line{gap:17px}
   & #engineState{gap:7px}
   & #fps{color:var(--green)}
+  & .training-link{font:600 12px "Segoe UI",system-ui;color:var(--accent);white-space:nowrap;text-underline-offset:3px}
   & .keys{font:12px "Segoe UI",system-ui}
   & footer .icon{height:25px;width:25px}
   & .popup,& dialog,& #notice{position:absolute;border:1px solid var(--edge);background:var(--panel);border-radius:10px;box-shadow:0 12px 40px var(--shadow);padding:6px;z-index:12;color:var(--text)}
@@ -170,6 +171,7 @@ body{margin:0}
 }
 #pulse.expanded{min-height:880px}
 @keyframes pspin{to{transform:rotate(360deg)}}
+@media(max-width:1230px){#pulse .keys{display:none}}
 @media(max-width:1100px){
   #pulse{--pad:14px;--gap:10px}
   #pulse .metric{padding:12px;height:108px}
@@ -349,6 +351,7 @@ body{margin:0}
     <span id="fps">— FPS</span><span id="dom"></span><span id="speed"></span>
     <div class="grow"></div>
     <span class="keys"><kbd>J</kbd><kbd>K</kbd> Navigate　<kbd>Enter</kbd> Inspect　<kbd>/</kbd> Search</span>
+    <a href="https://khakwanishahzaib007.github.io/Astra-web-development/products/#lab" class="training-link" target="_blank" rel="noopener noreferrer" title="PulseStream Lab training edition and pricing">Training lab ↗</a>
     <button class="icon" id="help" data-icon="help" aria-label="Help and keyboard shortcuts" title="Help and shortcuts"></button>
   </footer>
   <div class="popup" id="menu" hidden></div>

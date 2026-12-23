@@ -58,6 +58,7 @@ dialog::backdrop{background:#0b101dc7}body:has(dialog[open]){overflow:hidden}
 <div class="hr lines" id="lines"></div><div class="total" aria-live="polite"><small>Total in PKR</small><div class="amount" id="total"></div></div>
 <p id="error" role="alert"></p><button class="full primary" id="preview">Preview A4 quote →</button><button class="full" id="share">Review WhatsApp text</button>
 <details class="hr"><summary>Private cost &amp; profit</summary><div id="costs"></div><p>Illustrative costs for the shop only. Delivery is treated as a pass-through cost. Customer documents omit this section.</p></details>
+<p class="note small"><a href="https://khakwanishahzaib007.github.io/Astra-web-development/products/#printquote">See full edition pricing &amp; ask for a demo ↗</a></p>
 <p class="note small">Sample pricing only. This demo uses one item and resets when you reload. No customer data is collected by the demo.</p></aside></div>
 <footer>Full edition · Editable branding and rates, up to six items per estimate, offline records and JSON backup. Demo data is fictional.</footer></main>
 <dialog id="quote" aria-label="A4 quote preview"><div class="tools row"><button data-close>Close</button><button class="primary" id="print">Print / Save PDF</button></div><article id="paper"></article></dialog>
@@ -102,4 +103,15 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').te
 $('preview').onclick=()=>$('quote').showModal();$('print').onclick=()=>window.print();
 $('play').onclick=()=>{$('film').showModal();$('vid').play().catch(()=>{})};$('film').onclose=()=>$('vid').pause();
 all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+// Carry only the two sample choices from the product page.
+function readSample(){
+  const selected=/^#sample-([1-9][0-9]?)-([01])$/.exec(location.hash);
+  if(selected){
+    $('qty').value=selected[1];
+    $('eyes').value=selected[2]==='1'?'80':'0';
+    try{if(location.protocol==='https:')history.replaceState(null,'',location.pathname+location.search)}catch{}
+  }
+}
+readSample();
+window.addEventListener('hashchange',()=>{readSample();refresh()});
 setDims();refresh();</script></body></html>
